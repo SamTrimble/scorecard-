@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friedkin Scorecard - AI Agent Architecture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f1419 0%, #1a2332 50%, #2d3748 100%);
+            color: #e2e8f0;
+            overflow: auto;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(45, 55, 72, 0.95);
+            padding: 15px 20px;
+            border-bottom: 3px solid #4299e1;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .header h1 {
+            color: #63b3ed;
+            font-size: 24px;
+            display: inline-block;
+        }
+
+        .header .controls {
+            float: right;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #4299e1;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3182ce;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100vw;
+            height: calc(100vh - 80px);
+            overflow: auto;
+            background: linear-gradient(135deg, #0f1419 0%, #1a2332 50%, #2d3748 100%);
+        }
+
+        .canvas {
+            position: relative;
+            width: 2000px;
+            height: 1500px;
+            margin: 20px;
+        }
+
+        /* AI Agent Containers */
+        .agent-container {
+            position: absolute;
+            background: rgba(66, 153, 225, 0.1);
+            border: 3px solid #4299e1;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(66, 153, 225, 0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        .agent-label {
+            position: absolute;
+            top: -18px;
+            left: 30px;
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+            z-index: 5;
+        }
+
+        /* AI Agent Entity Styles */
+        .ai-agent {
+            position: absolute;
+            background: linear-gradient(135deg, #2d3748, #4a5568);
+            border: 3px solid;
+            border-radius: 15px;
+            min-width: 280px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .ai-agent:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.5);
+        }
+
+        /* Agent Type Colors */
+        .legislative-analyzer { border-color: #e53e3e; }
+        .semantic-enhancement { border-color: #38a169; }
+        .legislative-data { border-color: #3b82f6; }
+        .computer-vision { border-color: #8b5cf6; }
+        .nlp-sentiment { border-color: #06b6d4; }
+        .ml-prediction { border-color: #f59e0b; }
+        .network-analysis { border-color: #ef4444; }
+        .news-intelligence { border-color: #10b981; }
+        .scoring-validation { border-color: #805ad5; }
+        .strategic-ai { border-color: #dc2626; }
+        .orchestration { border-color: #0bc5ea; }
+        .document-export { border-color: #7c3aed; }
+
+        .agent-header {
+            background: linear-gradient(135deg, rgba(66, 153, 225, 0.9), rgba(49, 130, 206, 0.9));
+            color: white;
+            padding: 15px 20px;
+            font-weight: bold;
+            font-size: 16px;
+            text-align: center;
+            position: relative;
+        }
+
+        .agent-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+        }
+
+        .agent-body {
+            padding: 20px;
+            background: rgba(45, 55, 72, 0.8);
+            color: #e2e8f0;
+        }
+
+        .agent-section {
+            margin-bottom: 15px;
+        }
+
+        .agent-section h4 {
+            color: #63b3ed;
+            font-size: 13px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #4a5568;
+            padding-bottom: 3px;
+        }
+
+        .agent-item {
+            padding: 4px 0;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        .agent-item::before {
+            content: "▶";
+            color: #4299e1;
+            margin-right: 8px;
+            font-size: 10px;
+        }
+
+        /* Data Flow Lines */
+        .data-flow {
+            position: absolute;
+            z-index: 5;
+        }
+
+        .flow-line {
+            position: absolute;
+            background: linear-gradient(90deg, #4299e1, #3182ce);
+            height: 4px;
+            border-radius: 2px;
+            opacity: 0.8;
+        }
+
+        .flow-line.ai-processing {
+            background: linear-gradient(90deg, #38a169, #2f855a);
+            height: 6px;
+            animation: aiPulse 2s ease-in-out infinite;
+        }
+
+        .flow-line.validation {
+            background: linear-gradient(90deg, #805ad5, #6b46c1);
+            height: 5px;
+            border-top: 2px dashed rgba(255,255,255,0.3);
+        }
+
+        .flow-arrow {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 12px solid #3182ce;
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+            z-index: 6;
+        }
+
+        .flow-label {
+            position: absolute;
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+            z-index: 7;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        /* Model Integration Boxes */
+        .model-integration {
+            position: absolute;
+            background: rgba(221, 107, 32, 0.1);
+            border: 2px solid #dd6b20;
+            border-radius: 12px;
+            padding: 15px;
+            width: 200px;
+        }
+
+        .model-header {
+            color: #dd6b20;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .model-item {
+            font-size: 11px;
+            padding: 3px 0;
+            color: #fbb6ce;
+        }
+
+        /* Confidence Indicators */
+        .confidence-meter {
+            position: relative;
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            margin: 5px 0;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .confidence-high { background: linear-gradient(90deg, #38a169, #2f855a); }
+        .confidence-medium { background: linear-gradient(90deg, #d69e2e, #b7791f); }
+        .confidence-low { background: linear-gradient(90deg, #e53e3e, #c53030); }
+
+        /* Workflow Indicators */
+        .workflow-step {
+            position: absolute;
+            background: rgba(99, 179, 237, 0.2);
+            border: 2px dashed #63b3ed;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 11px;
+            color: #63b3ed;
+            text-align: center;
+            min-width: 100px;
+        }
+
+        /* Animation */
+        @keyframes aiPulse {
+            0% { opacity: 0.6; box-shadow: 0 0 0 0 rgba(56, 161, 105, 0.7); }
+            50% { opacity: 1; box-shadow: 0 0 0 10px rgba(56, 161, 105, 0); }
+            100% { opacity: 0.6; box-shadow: 0 0 0 0 rgba(56, 161, 105, 0); }
+        }
+
+        @keyframes dataFlow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .animated-flow {
+            animation: dataFlow 3s linear infinite;
+        }
+
+        /* Legend */
+        .legend {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(45, 55, 72, 0.95);
+            border-radius: 12px;
+            border: 3px solid #4299e1;
+            font-size: 12px;
+            z-index: 1000;
+            max-width: 350px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+
+        .legend-header {
+            padding: 15px 20px;
+            border-bottom: 2px solid #4299e1;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #2d3748, #4a5568);
+            border-radius: 9px 9px 0 0;
+        }
+
+        .legend-header h4 {
+            margin: 0;
+            color: #63b3ed;
+            font-size: 14px;
+        }
+
+        .legend-content {
+            padding: 15px 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .legend-section {
+            margin-bottom: 15px;
+        }
+
+        .legend-section h5 {
+            color: #4299e1;
+            margin-bottom: 8px;
+            font-size: 12px;
+            border-bottom: 1px solid #4a5568;
+            padding-bottom: 3px;
+        }
+
+        .legend-agent {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            margin-right: 10px;
+            border: 2px solid;
+        }
+
+        /* Zoom controls */
+        .zoom-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 1000;
+        }
+
+        .zoom-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: none;
+            background: #4299e1;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .zoom-btn:hover {
+            background: #3182ce;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🤖 Friedkin Scorecard - AI Agent Architecture</h1>
+        <div class="controls">
+            <button class="btn btn-primary" onclick="showWorkflow()">Show Workflow</button>
+            <button class="btn btn-primary" onclick="toggleAnimation()">Toggle Animation</button>
+            <button class="btn btn-primary" onclick="showAgentDetails()">Agent Details</button>
+            <button class="btn btn-primary" onclick="resetView()">Reset View</button>
+        </div>
+    </div>
+
+    <div class="canvas-container" id="canvasContainer">
+        <div class="canvas" id="canvas"></div>
+    </div>
+
+    <div class="zoom-controls">
+        <button class="zoom-btn" onclick="zoomIn()">+</button>
+        <button class="zoom-btn" onclick="zoomOut()">−</button>
+    </div>
+
+    <div class="legend" id="legend">
+        <div class="legend-header" onclick="toggleLegend()">
+            <h4>🤖 AI Agent Architecture</h4>
+            <span class="legend-toggle" id="legendToggle">−</span>
+        </div>
+        <div class="legend-content" id="legendContent">
+            <div class="legend-section">
+                <h5>� Enhanced AI Agents</h5>
+                <div class="legend-agent">
+                    <div class="legend-color computer-vision" style="border-color: #8b5cf6; background: rgba(139, 92, 246, 0.3);"></div>
+                    <span><strong>Computer Vision</strong> - Photo sourcing & facial recognition</span>
+                </div>
+                <div class="legend-agent">
+                    <div class="legend-color nlp-sentiment" style="border-color: #06b6d4; background: rgba(6, 182, 212, 0.3);"></div>
+                    <span><strong>NLP Sentiment</strong> - Social media & speech analysis</span>
+                </div>
+                <div class="legend-agent">
+                    <div class="legend-color ml-prediction" style="border-color: #f59e0b; background: rgba(245, 158, 11, 0.3);"></div>
+                    <span><strong>ML Prediction</strong> - Voting behavior modeling</span>
+                </div>
+                <div class="legend-agent">
+                    <div class="legend-color network-analysis" style="border-color: #ef4444; background: rgba(239, 68, 68, 0.3);"></div>
+                    <span><strong>Network Analysis</strong> - Relationship mapping</span>
+                </div>
+                <div class="legend-agent">
+                    <div class="legend-color news-intelligence" style="border-color: #10b981; background: rgba(16, 185, 129, 0.3);"></div>
+                    <span><strong>News Intelligence</strong> - Real-time media monitoring</span>
+                </div>
+                <div class="legend-agent">
+                    <div class="legend-color strategic-ai" style="border-color: #dc2626; background: rgba(220, 38, 38, 0.3);"></div>
+                    <span><strong>Strategic AI</strong> - Action prioritization & recommendations</span>
+                </div>
+                <div class="legend-agent">
+                    <div class="legend-color legislative-analyzer" style="border-color: #e53e3e; background: rgba(229, 62, 62, 0.3);"></div>
+                    <span><strong>Legislative Analyzer</strong> - Document processing & analysis</span>
+                </div>
+                <div class="legend-agent">
+                    <div class="legend-color semantic-enhancement" style="border-color: #38a169; background: rgba(56, 161, 105, 0.3);"></div>
+                    <span><strong>Semantic Enhancement</strong> - Cross-modal data correlation</span>
+                </div>
+                <div class="legend-agent">
+                    <div class="legend-color scoring-validation" style="border-color: #805ad5; background: rgba(128, 90, 213, 0.3);"></div>
+                    <span><strong>Multi-Modal Validation</strong> - Cross-platform verification</span>
+                </div>
+                <div class="legend-agent">
+                    <div class="legend-color orchestration" style="border-color: #0bc5ea; background: rgba(11, 197, 234, 0.3);"></div>
+                    <span><strong>Orchestration</strong> - Strategic coordination & workflow</span>
+                </div>
+                <div class="legend-agent">
+                    <div class="legend-color document-export" style="border-color: #7c3aed; background: rgba(124, 58, 237, 0.3);"></div>
+                    <span><strong>Document Export</strong> - PDF generation & professional reports</span>
+                </div>
+            </div>
+            <div class="legend-section">
+                <h5>🔄 Data Flow Types</h5>
+                <div class="legend-agent">
+                    <div style="width: 30px; height: 4px; background: linear-gradient(90deg, #4299e1, #3182ce); border-radius: 2px; margin-right: 10px;"></div>
+                    <span><strong>Standard Flow</strong> - Regular data processing</span>
+                </div>
+                <div class="legend-agent">
+                    <div style="width: 30px; height: 6px; background: linear-gradient(90deg, #38a169, #2f855a); border-radius: 2px; margin-right: 10px;"></div>
+                    <span><strong>AI Processing</strong> - AI-enhanced analysis</span>
+                </div>
+                <div class="legend-agent">
+                    <div style="width: 30px; height: 5px; background: linear-gradient(90deg, #805ad5, #6b46c1); border-radius: 2px; margin-right: 10px; border-top: 2px dashed rgba(255,255,255,0.3);"></div>
+                    <span><strong>Validation</strong> - Multi-agent verification</span>
+                </div>
+            </div>
+            <div class="legend-section">
+                <h5>📊 Confidence Levels</h5>
+                <div class="legend-agent">
+                    <div style="width: 30px; height: 8px; background: linear-gradient(90deg, #38a169, #2f855a); border-radius: 4px; margin-right: 10px;"></div>
+                    <span><strong>High (85-100%)</strong> - Reliable AI predictions</span>
+                </div>
+                <div class="legend-agent">
+                    <div style="width: 30px; height: 8px; background: linear-gradient(90deg, #d69e2e, #b7791f); border-radius: 4px; margin-right: 10px;"></div>
+                    <span><strong>Medium (70-84%)</strong> - Moderate confidence</span>
+                </div>
+                <div class="legend-agent">
+                    <div style="width: 30px; height: 8px; background: linear-gradient(90deg, #e53e3e, #c53030); border-radius: 4px; margin-right: 10px;"></div>
+                    <span><strong>Low (<70%)</strong> - Requires human review</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const aiAgents = {
+            // Orchestration Layer (Top)
+            orchestration_agent: {
+                name: '🎯 Strategic AI Orchestration Agent',
+                type: 'orchestration',
+                position: { x: 400, y: 100 },
+                icon: '🎯',
+                responsibilities: [
+                    'Multi-modal AI coordination and workflow management',
+                    'Action prioritization and outcome prediction',
+                    'Strategic resource allocation across intelligence streams',
+                    'Real-time decision making and adaptive responses',
+                    'Cross-platform intelligence synthesis and reporting'
+                ],
+                models: ['GPT-4-Turbo', 'Claude-3.5-Sonnet', 'Strategic Decision Trees'],
+                inputs: ['Multi-modal intelligence', 'Strategic objectives', 'Real-time events'],
+                outputs: ['Strategic recommendations', 'Action priorities', 'Intelligence synthesis'],
+                confidence: 95
+            },
+
+            // Data Acquisition Layer (Second Row - Far Left)
+            legislative_data_agent: {
+                name: '📥 Legislative Data Acquisition Agent',
+                type: 'legislative-data',
+                position: { x: 50, y: 400 },
+                icon: '📥',
+                responsibilities: [
+                    'Real-time bill text extraction from Congress.gov',
+                    'Roll call vote data harvesting and processing',
+                    'Committee hearing transcripts acquisition',
+                    'Legislative calendar and scheduling data pull',
+                    'Amendment tracking and version control',
+                    'Automated data quality validation and cleansing'
+                ],
+                models: ['Web Scrapers', 'API Clients', 'Data Validators', 'OCR Systems'],
+                inputs: ['Congress.gov API', 'House.gov', 'Senate.gov', 'XML feeds', 'PDF documents'],
+                outputs: ['Structured bill data', 'Roll call records', 'Vote matrices', 'Legislative metadata'],
+                confidence: 94
+            },
+
+            // Intelligence Collection Layer (Second Row - Left Side)
+            computer_vision_agent: {
+                name: '👁️ Computer Vision Intelligence Agent',
+                type: 'computer-vision',
+                position: { x: 350, y: 400 },
+                icon: '👁️',
+                responsibilities: [
+                    'Automatic photo sourcing from official databases',
+                    'Facial recognition and legislator identification',
+                    'Event attendance analysis from photos/videos',
+                    'Visual sentiment analysis from public appearances',
+                    'Document OCR and visual data extraction'
+                ],
+                models: ['YOLOv8', 'ResNet-50', 'OpenCV', 'Tesseract OCR'],
+                inputs: ['Official photos', 'Event images', 'Congressional videos', 'Documents'],
+                outputs: ['Legislator profiles', 'Event analytics', 'Visual intelligence', 'OCR data'],
+                confidence: 88
+            },
+
+            nlp_sentiment_agent: {
+                name: '💬 NLP Sentiment Intelligence Agent',
+                type: 'nlp-sentiment',
+                position: { x: 650, y: 400 },
+                icon: '💬',
+                responsibilities: [
+                    'Social media sentiment analysis across platforms',
+                    'Speech transcription and tone analysis',
+                    'Public statement sentiment scoring',
+                    'Constituent feedback analysis',
+                    'Political rhetoric pattern recognition'
+                ],
+                models: ['BERT-Large', 'RoBERTa', 'VADER', 'TextBlob', 'Custom Political NLP'],
+                inputs: ['Social media posts', 'Speeches', 'Press releases', 'Public comments'],
+                outputs: ['Sentiment scores', 'Tone analysis', 'Public opinion trends', 'Rhetoric patterns'],
+                confidence: 92
+            },
+
+            // Core Processing Agents (Second Row - Center)
+            legislative_analyzer: {
+                name: '📊 Legislative Analyzer Agent',
+                type: 'legislative-analyzer',
+                position: { x: 950, y: 400 },
+                icon: '📊',
+                responsibilities: [
+                    'Congressional bill text analysis and interpretation',
+                    'Roll call vote processing and pattern detection',
+                    'Legislative document parsing and categorization',
+                    'Political position extraction and scoring',
+                    'Regulatory impact assessment and prediction'
+                ],
+                models: ['Claude-3.5-Sonnet', 'Gemini-1.5-Pro', 'Legal BERT', 'Political Analysis Models'],
+                inputs: ['Bills from Data Agent', 'Roll call votes', 'Congressional records', 'Committee reports'],
+                outputs: ['Structured analysis', 'Position scores', 'Impact assessments', 'Vote predictions'],
+                confidence: 89
+            },
+
+            ml_prediction_agent: {
+                name: '🧠 ML Prediction Intelligence Agent',
+                type: 'ml-prediction',
+                position: { x: 950, y: 500 },
+                icon: '🧠',
+                responsibilities: [
+                    'Predictive voting behavior modeling',
+                    'Pattern recognition in legislative decisions',
+                    'Risk assessment and outcome prediction',
+                    'Behavioral trend analysis',
+                    'Multi-factor decision modeling'
+                ],
+                models: ['XGBoost', 'Random Forest', 'Neural Networks', 'SVM', 'Ensemble Methods'],
+                inputs: ['Historical votes', 'Behavioral patterns', 'External factors', 'Demographics'],
+                outputs: ['Voting predictions', 'Behavior models', 'Risk scores', 'Decision probabilities'],
+                confidence: 86
+            },
+
+            // Intelligence Analysis Layer (Third Row)
+            network_analysis_agent: {
+                name: '🕸️ Network Analysis Intelligence Agent',
+                type: 'network-analysis',
+                position: { x: 150, y: 700 },
+                icon: '🕸️',
+                responsibilities: [
+                    'Relationship mapping algorithms',
+                    'Influence network analysis',
+                    'Coalition pattern detection',
+                    'Lobbying connection mapping',
+                    'Power structure visualization'
+                ],
+                models: ['NetworkX', 'Graph Neural Networks', 'Community Detection', 'Centrality Algorithms'],
+                inputs: ['Voting records', 'Committee memberships', 'Sponsorship data', 'Meeting logs'],
+                outputs: ['Network maps', 'Influence scores', 'Coalition predictions', 'Relationship strength'],
+                confidence: 84
+            },
+
+            news_intelligence_agent: {
+                name: '📰 News Intelligence Agent',
+                type: 'news-intelligence',
+                position: { x: 450, y: 700 },
+                icon: '📰',
+                responsibilities: [
+                    'Real-time media monitoring and sentiment scoring',
+                    'News impact analysis on legislative behavior',
+                    'Media coverage correlation with voting patterns',
+                    'Public narrative trend detection',
+                    'Crisis and opportunity identification'
+                ],
+                models: ['News API', 'RSS Aggregators', 'Sentiment Analysis', 'Topic Modeling'],
+                inputs: ['News articles', 'Press releases', 'Media coverage', 'Public statements'],
+                outputs: ['Media sentiment', 'Coverage analysis', 'Impact scores', 'Narrative trends'],
+                confidence: 90
+            },
+
+            semantic_enhancement: {
+                name: '🔍 Semantic Enhancement Agent',
+                type: 'semantic-enhancement',
+                position: { x: 750, y: 700 },
+                icon: '🔍',
+                responsibilities: [
+                    'Keyword expansion and refinement',
+                    'Semantic similarity analysis',
+                    'Context-aware term generation',
+                    'Cross-modal data correlation',
+                    'Intelligence synthesis optimization'
+                ],
+                models: ['GPT-4-Turbo', 'Sentence-BERT', 'Word2Vec', 'CLIP'],
+                inputs: ['Multi-modal data', 'Legislative text', 'Visual content', 'Audio transcripts'],
+                outputs: ['Enhanced keywords', 'Semantic correlations', 'Cross-modal insights'],
+                confidence: 94
+            },
+
+            // Validation and Output Layer (Fourth Row)
+            scoring_validation: {
+                name: '✅ Multi-Modal Validation Agent',
+                type: 'scoring-validation',
+                position: { x: 250, y: 1000 },
+                icon: '✅',
+                responsibilities: [
+                    'Cross-modal score verification',
+                    'Intelligence source validation',
+                    'Confidence interval calculation across data types',
+                    'Anomaly detection and quality assurance',
+                    'Multi-source truth reconciliation'
+                ],
+                models: ['Ensemble Methods', 'Cross-Validation', 'Anomaly Detection', 'Truth Reconciliation'],
+                inputs: ['Multi-modal scores', 'Intelligence streams', 'Historical validation'],
+                outputs: ['Validated intelligence', 'Confidence metrics', 'Quality scores', 'Truth assessments'],
+                confidence: 91
+            },
+
+            strategic_ai_agent: {
+                name: '🎲 Strategic AI Recommendation Agent',
+                type: 'strategic-ai',
+                position: { x: 650, y: 1000 },
+                icon: '🎲',
+                responsibilities: [
+                    'Actionable insight generation',
+                    'Strategic recommendation synthesis',
+                    'ROI prediction for lobbying actions',
+                    'Optimal timing and approach suggestions',
+                    'Multi-scenario strategic planning'
+                ],
+                models: ['Strategic Decision Models', 'Game Theory AI', 'Optimization Algorithms'],
+                inputs: ['Validated intelligence', 'Strategic objectives', 'Resource constraints'],
+                outputs: ['Strategic recommendations', 'Action plans', 'ROI predictions', 'Timing optimization'],
+                confidence: 87
+            },
+
+            // Document Generation and Export Layer
+            document_export_agent: {
+                name: '📄 Document Export & PDF Generation Agent',
+                type: 'document-export',
+                position: { x: 1050, y: 1000 },
+                icon: '📄',
+                responsibilities: [
+                    'Professional PDF scorecard generation with executive summaries',
+                    'Interactive table export with filtering and sorting capabilities',
+                    'Multi-format report generation (PDF, Excel, PowerPoint)',
+                    'Custom template design and branding application',
+                    'Automated chart and visualization embedding',
+                    'Secure document watermarking and access control'
+                ],
+                models: ['ReportLab PDF', 'WeasyPrint', 'Puppeteer Headless', 'Chart.js Export', 'Template Engines'],
+                inputs: ['Validated scorecards', 'Strategic recommendations', 'Multi-modal intelligence', 'Visual analytics'],
+                outputs: ['Professional PDF reports', 'Excel exports', 'PowerPoint presentations', 'Interactive dashboards'],
+                confidence: 93
+            }
+        };
+
+        const dataFlows = [
+            // Strategic Orchestration flows
+            { from: 'orchestration_agent', to: 'legislative_data_agent', label: 'Data Acquisition Tasks', type: 'standard' },
+            { from: 'orchestration_agent', to: 'computer_vision_agent', label: 'Visual Intelligence Tasks', type: 'standard' },
+            { from: 'orchestration_agent', to: 'nlp_sentiment_agent', label: 'Sentiment Analysis Tasks', type: 'standard' },
+            { from: 'orchestration_agent', to: 'legislative_analyzer', label: 'Legislative Analysis Tasks', type: 'standard' },
+            { from: 'orchestration_agent', to: 'ml_prediction_agent', label: 'Prediction Tasks', type: 'standard' },
+
+            // Data Acquisition and Processing Pipeline
+            { from: 'legislative_data_agent', to: 'legislative_analyzer', label: 'Raw Legislative Data', type: 'ai-processing' },
+            { from: 'legislative_data_agent', to: 'semantic_enhancement', label: 'Structured Data', type: 'ai-processing' },
+            { from: 'legislative_data_agent', to: 'ml_prediction_agent', label: 'Historical Vote Data', type: 'ai-processing' },
+
+            // Intelligence Collection flows
+            { from: 'computer_vision_agent', to: 'semantic_enhancement', label: 'Visual Intelligence', type: 'ai-processing' },
+            { from: 'nlp_sentiment_agent', to: 'semantic_enhancement', label: 'Sentiment Intelligence', type: 'ai-processing' },
+            { from: 'legislative_analyzer', to: 'semantic_enhancement', label: 'Legislative Intelligence', type: 'ai-processing' },
+            { from: 'ml_prediction_agent', to: 'semantic_enhancement', label: 'Predictive Intelligence', type: 'ai-processing' },
+
+            // Advanced Analysis flows
+            { from: 'semantic_enhancement', to: 'network_analysis_agent', label: 'Enhanced Data', type: 'ai-processing' },
+            { from: 'semantic_enhancement', to: 'news_intelligence_agent', label: 'Contextual Data', type: 'ai-processing' },
+            { from: 'network_analysis_agent', to: 'scoring_validation', label: 'Network Intelligence', type: 'ai-processing' },
+            { from: 'news_intelligence_agent', to: 'scoring_validation', label: 'Media Intelligence', type: 'ai-processing' },
+
+            // Multi-modal validation flows
+            { from: 'legislative_data_agent', to: 'scoring_validation', label: 'Data Quality Validation', type: 'validation' },
+            { from: 'computer_vision_agent', to: 'scoring_validation', label: 'Visual Validation', type: 'validation' },
+            { from: 'nlp_sentiment_agent', to: 'scoring_validation', label: 'Sentiment Validation', type: 'validation' },
+            { from: 'legislative_analyzer', to: 'scoring_validation', label: 'Legislative Validation', type: 'validation' },
+            { from: 'ml_prediction_agent', to: 'scoring_validation', label: 'Prediction Validation', type: 'validation' },
+
+            // Strategic Intelligence Output
+            { from: 'scoring_validation', to: 'strategic_ai_agent', label: 'Validated Multi-Modal Intelligence', type: 'validation' },
+            { from: 'strategic_ai_agent', to: 'orchestration_agent', label: 'Strategic Recommendations', type: 'standard' },
+
+            // Document Export and PDF Generation
+            { from: 'scoring_validation', to: 'document_export_agent', label: 'Validated Scorecard Data', type: 'validation' },
+            { from: 'strategic_ai_agent', to: 'document_export_agent', label: 'Strategic Intelligence Reports', type: 'ai-processing' },
+            { from: 'semantic_enhancement', to: 'document_export_agent', label: 'Enhanced Analytics', type: 'ai-processing' },
+            { from: 'computer_vision_agent', to: 'document_export_agent', label: 'Visual Assets', type: 'ai-processing' },
+            { from: 'orchestration_agent', to: 'document_export_agent', label: 'Report Generation Tasks', type: 'standard' },
+
+            // Cross-platform Intelligence Synthesis
+            { from: 'network_analysis_agent', to: 'strategic_ai_agent', label: 'Network Insights', type: 'ai-processing' },
+            { from: 'news_intelligence_agent', to: 'strategic_ai_agent', label: 'Media Insights', type: 'ai-processing' }
+        ];
+
+        const modelIntegrations = [
+            {
+                name: 'Data Acquisition APIs',
+                position: { x: 1300, y: 150 },
+                models: ['Congress.gov API', 'ProPublica Congress API', 'GovTrack.us API', 'OpenSecrets.org API']
+            },
+            {
+                name: 'Computer Vision Models',
+                position: { x: 1300, y: 300 },
+                models: ['YOLOv8 (Object Detection)', 'ResNet-50 (Image Classification)', 'OpenCV (Image Processing)', 'Tesseract OCR (Text Extraction)']
+            },
+            {
+                name: 'NLP & Language Models',
+                position: { x: 1300, y: 450 },
+                models: ['GPT-4-Turbo', 'Claude-3.5-Sonnet', 'BERT-Large', 'RoBERTa', 'Custom Political NLP']
+            },
+            {
+                name: 'ML & Prediction Models',
+                position: { x: 1300, y: 600 },
+                models: ['XGBoost', 'Random Forest', 'Neural Networks', 'SVM', 'Ensemble Methods']
+            },
+            {
+                name: 'Network & Graph Models',
+                position: { x: 1300, y: 750 },
+                models: ['NetworkX', 'Graph Neural Networks', 'Community Detection', 'Centrality Algorithms']
+            },
+            {
+                name: 'News & Media Intelligence',
+                position: { x: 1300, y: 900 },
+                models: ['News APIs', 'RSS Aggregators', 'VADER Sentiment', 'Topic Modeling', 'Media Monitoring']
+            },
+            {
+                name: 'Document Export & PDF',
+                position: { x: 1300, y: 1050 },
+                models: ['ReportLab PDF Engine', 'WeasyPrint HTML-to-PDF', 'Puppeteer Headless Browser', 'Chart.js Export', 'Template Engines (Jinja2, Handlebars)']
+            }
+        ];
+
+        let currentZoom = 1;
+        let animationEnabled = false;
+        let workflowVisible = false;
+
+        function initAIArchitecture() {
+            const canvas = document.getElementById('canvas');
+            
+            // Create agent containers
+            createAgentContainers();
+            
+            // Create AI agents
+            Object.keys(aiAgents).forEach(agentKey => {
+                createAIAgent(agentKey, aiAgents[agentKey]);
+            });
+
+            // Create model integration boxes
+            modelIntegrations.forEach(integration => {
+                createModelIntegration(integration);
+            });
+
+            // Draw data flows
+            setTimeout(() => {
+                drawDataFlows();
+            }, 100);
+        }
+
+        function createAgentContainers() {
+            const canvas = document.getElementById('canvas');
+            
+            const containers = [
+                { name: '🎯 Strategic AI Orchestration Layer', x: 350, y: 50, width: 500, height: 200, color: '#0bc5ea' },
+                { name: '� Data Acquisition & Intelligence Collection', x: 25, y: 350, width: 1275, height: 200, color: '#3b82f6' },
+                { name: '🕸️ Advanced Analysis Layer', x: 100, y: 650, width: 800, height: 200, color: '#10b981' },
+                { name: '🎲 Strategic Intelligence Output', x: 200, y: 950, width: 900, height: 200, color: '#dc2626' },
+                { name: '🔧 Multi-Modal AI Model Hub', x: 1550, y: 100, width: 350, height: 1050, color: '#dd6b20' }
+            ];
+
+            containers.forEach(container => {
+                const containerDiv = document.createElement('div');
+                containerDiv.className = 'agent-container';
+                containerDiv.style.left = container.x + 'px';
+                containerDiv.style.top = container.y + 'px';
+                containerDiv.style.width = container.width + 'px';
+                containerDiv.style.height = container.height + 'px';
+                containerDiv.style.borderColor = container.color;
+
+                const label = document.createElement('div');
+                label.className = 'agent-label';
+                label.style.background = `linear-gradient(135deg, ${container.color}, ${container.color}dd)`;
+                label.textContent = container.name;
+                
+                containerDiv.appendChild(label);
+                canvas.appendChild(containerDiv);
+            });
+        }
+
+        function createAIAgent(agentKey, agent) {
+            const canvas = document.getElementById('canvas');
+            const agentDiv = document.createElement('div');
+            agentDiv.className = `ai-agent ${agent.type}`;
+            agentDiv.id = agentKey;
+            agentDiv.style.left = agent.position.x + 'px';
+            agentDiv.style.top = agent.position.y + 'px';
+
+            // Agent header with icon
+            const header = document.createElement('div');
+            header.className = 'agent-header';
+            header.innerHTML = `
+                <span class="agent-icon">${agent.icon}</span>
+                ${agent.name}
+            `;
+
+            // Agent body with details
+            const body = document.createElement('div');
+            body.className = 'agent-body';
+
+            // Responsibilities section
+            const responsibilitiesSection = document.createElement('div');
+            responsibilitiesSection.className = 'agent-section';
+            responsibilitiesSection.innerHTML = `
+                <h4>🎯 Core Responsibilities</h4>
+                ${agent.responsibilities.map(resp => `<div class="agent-item">${resp}</div>`).join('')}
+            `;
+
+            // Models section
+            const modelsSection = document.createElement('div');
+            modelsSection.className = 'agent-section';
+            modelsSection.innerHTML = `
+                <h4>🤖 AI Models</h4>
+                ${agent.models.map(model => `<div class="agent-item">${model}</div>`).join('')}
+            `;
+
+            // I/O section
+            const ioSection = document.createElement('div');
+            ioSection.className = 'agent-section';
+            ioSection.innerHTML = `
+                <h4>📥 Inputs / 📤 Outputs</h4>
+                <div style="font-size: 11px; color: #a0aec0;">
+                    <strong>Inputs:</strong> ${agent.inputs.join(', ')}<br>
+                    <strong>Outputs:</strong> ${agent.outputs.join(', ')}
+                </div>
+            `;
+
+            // Confidence meter
+            const confidenceSection = document.createElement('div');
+            confidenceSection.className = 'agent-section';
+            const confidenceClass = agent.confidence >= 85 ? 'confidence-high' : 
+                                  agent.confidence >= 70 ? 'confidence-medium' : 'confidence-low';
+            confidenceSection.innerHTML = `
+                <h4>📊 Confidence Level: ${agent.confidence}%</h4>
+                <div class="confidence-meter">
+                    <div class="confidence-fill ${confidenceClass}" style="width: ${agent.confidence}%"></div>
+                </div>
+            `;
+
+            body.appendChild(responsibilitiesSection);
+            body.appendChild(modelsSection);
+            body.appendChild(ioSection);
+            body.appendChild(confidenceSection);
+
+            agentDiv.appendChild(header);
+            agentDiv.appendChild(body);
+            canvas.appendChild(agentDiv);
+
+            // Add click event
+            agentDiv.addEventListener('click', () => selectAgent(agentKey));
+        }
+
+        function createModelIntegration(integration) {
+            const canvas = document.getElementById('canvas');
+            const integrationDiv = document.createElement('div');
+            integrationDiv.className = 'model-integration';
+            integrationDiv.style.left = integration.position.x + 'px';
+            integrationDiv.style.top = integration.position.y + 'px';
+
+            const header = document.createElement('div');
+            header.className = 'model-header';
+            header.textContent = integration.name;
+
+            const models = integration.models.map(model => 
+                `<div class="model-item">• ${model}</div>`
+            ).join('');
+
+            integrationDiv.innerHTML = `
+                <div class="model-header">${integration.name}</div>
+                ${models}
+            `;
+
+            canvas.appendChild(integrationDiv);
+        }
+
+        function drawDataFlows() {
+            // Clear existing flows
+            document.querySelectorAll('.data-flow').forEach(el => el.remove());
+
+            dataFlows.forEach(flow => {
+                const fromEl = document.getElementById(flow.from);
+                const toEl = document.getElementById(flow.to);
+                
+                if (fromEl && toEl) {
+                    drawFlowConnection(fromEl, toEl, flow);
+                }
+            });
+        }
+
+        function drawFlowConnection(fromEl, toEl, flow) {
+            const canvas = document.getElementById('canvas');
+            
+            const fromRect = fromEl.getBoundingClientRect();
+            const toRect = toEl.getBoundingClientRect();
+            const canvasRect = canvas.getBoundingClientRect();
+
+            const fromX = fromRect.left - canvasRect.left + fromRect.width / 2;
+            const fromY = fromRect.bottom - canvasRect.top;
+            const toX = toRect.left - canvasRect.left + toRect.width / 2;
+            const toY = toRect.top - canvasRect.top;
+
+            const length = Math.sqrt(Math.pow(toX - fromX, 2) + Math.pow(toY - fromY, 2));
+            const angle = Math.atan2(toY - fromY, toX - fromX) * 180 / Math.PI;
+
+            // Create flow line
+            const line = document.createElement('div');
+            line.className = `flow-line ${flow.type}`;
+            if (animationEnabled) line.classList.add('animated-flow');
+            line.style.width = length + 'px';
+            line.style.left = fromX + 'px';
+            line.style.top = fromY + 'px';
+            line.style.transform = `rotate(${angle}deg)`;
+            line.style.transformOrigin = '0 50%';
+
+            // Create arrow head
+            const arrowHead = document.createElement('div');
+            arrowHead.className = 'flow-arrow';
+            arrowHead.style.left = toX - 12 + 'px';
+            arrowHead.style.top = toY - 8 + 'px';
+
+            // Create flow label
+            const label = document.createElement('div');
+            label.className = 'flow-label';
+            label.textContent = flow.label;
+            label.style.left = (fromX + toX) / 2 - 40 + 'px';
+            label.style.top = (fromY + toY) / 2 - 10 + 'px';
+
+            const flowContainer = document.createElement('div');
+            flowContainer.className = 'data-flow';
+            flowContainer.appendChild(line);
+            flowContainer.appendChild(arrowHead);
+            flowContainer.appendChild(label);
+
+            canvas.appendChild(flowContainer);
+        }
+
+        function selectAgent(agentKey) {
+            // Remove previous selection
+            document.querySelectorAll('.ai-agent').forEach(el => el.classList.remove('selected'));
+            
+            // Select new agent
+            const agentEl = document.getElementById(agentKey);
+            agentEl.style.border = '4px solid #63b3ed';
+            agentEl.style.boxShadow = '0 0 0 4px rgba(99, 179, 237, 0.4)';
+
+            // Show agent details
+            showAgentPopup(agentKey);
+        }
+
+        function showAgentPopup(agentKey) {
+            const agent = aiAgents[agentKey];
+            
+            alert(`
+🤖 ${agent.name}
+
+🎯 PRIMARY FUNCTION:
+${agent.responsibilities[0]}
+
+🧠 AI MODELS USED:
+${agent.models.join(', ')}
+
+📊 CONFIDENCE LEVEL: ${agent.confidence}%
+
+🔄 DATA PROCESSING:
+• Inputs: ${agent.inputs.join(', ')}
+• Outputs: ${agent.outputs.join(', ')}
+
+💡 KEY CAPABILITIES:
+${agent.responsibilities.slice(1).map(r => `• ${r}`).join('\n')}
+
+🔗 INTEGRATION:
+This agent integrates with the Friedkin scorecard system through the keyword enhancement and score calculation processes, providing AI-powered analysis and validation.
+            `);
+        }
+
+        function showWorkflow() {
+            workflowVisible = !workflowVisible;
+            
+            if (workflowVisible) {
+                createWorkflowSteps();
+            } else {
+                document.querySelectorAll('.workflow-step').forEach(el => el.remove());
+            }
+        }
+
+        function createWorkflowSteps() {
+            const canvas = document.getElementById('canvas');
+            
+            const steps = [
+                { step: '1', text: 'Legislative Data Acquisition', x: 50, y: 300, color: '#3b82f6' },
+                { step: '2', text: 'Multi-Modal Data Collection', x: 50, y: 400, color: '#8b5cf6' },
+                { step: '3', text: 'Computer Vision Processing', x: 50, y: 500, color: '#8b5cf6' },
+                { step: '4', text: 'NLP Sentiment Analysis', x: 50, y: 600, color: '#06b6d4' },
+                { step: '5', text: 'Legislative Analysis & Scoring', x: 50, y: 700, color: '#e53e3e' },
+                { step: '6', text: 'ML Prediction Modeling', x: 50, y: 800, color: '#f59e0b' },
+                { step: '7', text: 'Network Relationship Mapping', x: 50, y: 900, color: '#ef4444' },
+                { step: '8', text: 'News Intelligence Monitoring', x: 50, y: 1000, color: '#10b981' },
+                { step: '9', text: 'Cross-Modal Validation', x: 50, y: 1100, color: '#805ad5' },
+                { step: '10', text: 'Strategic AI Recommendations', x: 50, y: 1200, color: '#dc2626' },
+                { step: '11', text: 'Professional PDF Export', x: 50, y: 1300, color: '#7c3aed' }
+            ];
+
+            steps.forEach(step => {
+                const stepDiv = document.createElement('div');
+                stepDiv.className = 'workflow-step';
+                stepDiv.style.left = step.x + 'px';
+                stepDiv.style.top = step.y + 'px';
+                stepDiv.style.borderColor = step.color;
+                stepDiv.style.color = step.color;
+                stepDiv.innerHTML = `
+                    <div style="font-weight: bold; margin-bottom: 5px;">Step ${step.step}</div>
+                    <div>${step.text}</div>
+                `;
+                
+                canvas.appendChild(stepDiv);
+            });
+        }
+
+        function showAgentDetails() {
+            const details = Object.keys(aiAgents).map(key => {
+                const agent = aiAgents[key];
+                return `${agent.icon} ${agent.name}: ${agent.confidence}% confidence`;
+            }).join('\n');
+
+            alert(`
+🤖 ENHANCED AI AGENT ARCHITECTURE OVERVIEW
+
+📊 MULTI-MODAL INTELLIGENCE AGENTS:
+${details}
+
+🔄 ADVANCED WORKFLOW INTEGRATION:
+1. 👁️ Computer Vision: Automatic photo sourcing and facial recognition
+2. 💬 NLP Sentiment: Social media and speech sentiment analysis  
+3. 📊 Legislative Analysis: Congressional document processing
+4. 🧠 ML Prediction: Voting behavior and pattern modeling
+5. 🕸️ Network Analysis: Relationship mapping and influence detection
+6. 📰 News Intelligence: Real-time media monitoring and impact analysis
+7. ✅ Multi-Modal Validation: Cross-platform truth verification
+8. 🎲 Strategic AI: Actionable recommendations and ROI optimization
+
+💡 ADVANCED FEATURES:
+• Computer Vision: Automatic photo sourcing from official databases
+• Natural Language Processing: Social media sentiment analysis
+• Machine Learning: Predictive voting behavior models  
+• Network Analysis: Relationship mapping algorithms
+• News Intelligence: Real-time media monitoring and sentiment scoring
+• Strategic AI: Action prioritization and outcome prediction
+• Multi-modal validation for 95%+ accuracy across intelligence streams
+• Cross-platform intelligence synthesis and strategic recommendations
+
+🎯 ENHANCED BUSINESS VALUE:
+This enhanced AI architecture provides Friedkin Group with truly intelligent political intelligence, going beyond just data to provide actionable insights and strategic recommendations across multiple intelligence modalities.
+
+🚀 COMPETITIVE ADVANTAGE:
+• Real-time multi-modal intelligence collection
+• Advanced predictive modeling capabilities
+• Strategic action prioritization with ROI optimization
+• Comprehensive relationship and influence mapping
+• Automated media monitoring and sentiment analysis
+            `);
+        }
+
+        function toggleAnimation() {
+            animationEnabled = !animationEnabled;
+            drawDataFlows();
+        }
+
+        function zoomIn() {
+            currentZoom = Math.min(currentZoom * 1.2, 3);
+            applyZoom();
+        }
+
+        function zoomOut() {
+            currentZoom = Math.max(currentZoom * 0.8, 0.3);
+            applyZoom();
+        }
+
+        function applyZoom() {
+            const canvas = document.getElementById('canvas');
+            canvas.style.transform = `scale(${currentZoom})`;
+            canvas.style.transformOrigin = '0 0';
+        }
+
+        function resetView() {
+            currentZoom = 1;
+            applyZoom();
+            
+            document.querySelectorAll('.ai-agent').forEach(el => {
+                el.style.border = '';
+                el.style.boxShadow = '';
+            });
+            document.querySelectorAll('.workflow-step').forEach(el => el.remove());
+            workflowVisible = false;
+        }
+
+        function toggleLegend() {
+            const content = document.getElementById('legendContent');
+            const toggle = document.getElementById('legendToggle');
+            
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                toggle.textContent = '−';
+            } else {
+                content.style.display = 'none';
+                toggle.textContent = '+';
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initAIArchitecture);
+    </script>
+</body>
+</html>

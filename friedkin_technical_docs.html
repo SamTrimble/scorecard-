@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friedkin Scorecard - Technical Documentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f1419 0%, #1a2332 50%, #2d3748 100%);
+            color: #e2e8f0;
+            overflow-x: auto;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(45, 55, 72, 0.95);
+            padding: 15px 20px;
+            border-bottom: 3px solid #4299e1;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .header h1 {
+            color: #63b3ed;
+            font-size: 24px;
+            display: inline-block;
+        }
+
+        .nav-menu {
+            float: right;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            border: 2px solid #4299e1;
+            border-radius: 8px;
+            background: transparent;
+            color: #63b3ed;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .nav-btn:hover {
+            background: #4299e1;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background: #4299e1;
+            color: white;
+        }
+
+        .main-content {
+            margin-top: 80px;
+            padding: 20px;
+        }
+
+        .tech-overview {
+            background: rgba(45, 55, 72, 0.8);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        .overview-title {
+            color: #63b3ed;
+            font-size: 28px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .overview-description {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #cbd5e0;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 30px auto;
+        }
+
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .stack-section {
+            background: linear-gradient(135deg, #2d3748, #4a5568);
+            border: 3px solid #4299e1;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        .stack-header {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stack-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .stack-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stack-subtitle {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .stack-body {
+            padding: 25px;
+        }
+
+        .tech-list {
+            list-style: none;
+        }
+
+        .tech-list li {
+            padding: 8px 0;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            color: #cbd5e0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .tech-list li:last-child {
+            border-bottom: none;
+        }
+
+        .tech-list li::before {
+            content: "⚡";
+            color: #4299e1;
+            margin-right: 10px;
+            font-size: 12px;
+        }
+
+        .tech-version {
+            margin-left: auto;
+            font-size: 11px;
+            color: #a0aec0;
+            background: rgba(66, 153, 225, 0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .architecture-diagram {
+            background: rgba(66, 153, 225, 0.1);
+            border: 2px solid #4299e1;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        .diagram-title {
+            color: #63b3ed;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .architecture-layers {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .arch-layer {
+            background: rgba(45, 55, 72, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 5px solid #4299e1;
+        }
+
+        .layer-title {
+            color: #63b3ed;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .layer-description {
+            color: #cbd5e0;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .layer-components {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .component-tag {
+            background: rgba(66, 153, 225, 0.2);
+            color: #63b3ed;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            border: 1px solid rgba(66, 153, 225, 0.3);
+        }
+
+        .database-schema {
+            background: rgba(45, 55, 72, 0.8);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        .schema-title {
+            color: #63b3ed;
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .schema-tables {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .schema-table {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .table-header {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .table-fields {
+            padding: 15px;
+            color: #2d3748;
+        }
+
+        .field-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+
+        .field-item:last-child {
+            border-bottom: none;
+        }
+
+        .field-name {
+            font-weight: 500;
+        }
+
+        .field-type {
+            color: #718096;
+            font-size: 11px;
+            background: #f7fafc;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .api-documentation {
+            background: rgba(45, 55, 72, 0.8);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        .api-title {
+            color: #63b3ed;
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .api-endpoints {
+            display: grid;
+            gap: 15px;
+        }
+
+        .api-endpoint {
+            background: rgba(66, 153, 225, 0.1);
+            border-radius: 8px;
+            padding: 20px;
+            border-left: 4px solid #4299e1;
+        }
+
+        .endpoint-method {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .method-get { background: #38a169; color: white; }
+        .method-post { background: #3182ce; color: white; }
+        .method-put { background: #d69e2e; color: white; }
+        .method-delete { background: #e53e3e; color: white; }
+
+        .endpoint-path {
+            font-family: 'Courier New', monospace;
+            color: #63b3ed;
+            font-size: 14px;
+        }
+
+        .endpoint-description {
+            color: #cbd5e0;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .deployment-info {
+            background: rgba(66, 153, 225, 0.1);
+            border: 2px solid #4299e1;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        .deployment-title {
+            color: #63b3ed;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .deployment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .deployment-item {
+            background: rgba(45, 55, 72, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #4299e1;
+        }
+
+        .deployment-item h4 {
+            color: #63b3ed;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .deployment-item p {
+            font-size: 14px;
+            color: #cbd5e0;
+            line-height: 1.5;
+        }
+
+        .security-section {
+            background: rgba(45, 55, 72, 0.8);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        .security-title {
+            color: #63b3ed;
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .security-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .security-feature {
+            background: rgba(66, 153, 225, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid #38a169;
+        }
+
+        .security-feature h4 {
+            color: #38a169;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .security-feature p {
+            font-size: 14px;
+            color: #cbd5e0;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>⚙️ Friedkin Scorecard - Technical Documentation</h1>
+        <div class="nav-menu">
+            <a href="friedkin_main_erd.html" class="nav-btn">Main ERD</a>
+            <a href="friedkin_table_mockups.html" class="nav-btn">Table Mockups</a>
+            <a href="friedkin_scorecard.html" class="nav-btn">Scorecard</a>
+            <a href="friedkin_ai_agents.html" class="nav-btn">AI Agents</a>
+            <a href="friedkin_pdf_export.html" class="nav-btn">PDF Export</a>
+            <a href="friedkin_technical_docs.html" class="nav-btn active">Technical Docs</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <!-- Technical Overview -->
+        <div class="tech-overview">
+            <div class="overview-title">⚙️ Technical Architecture & Implementation</div>
+            <div class="overview-description">
+                The Friedkin Scorecard is built on a modern, scalable architecture combining FastAPI backend, 
+                React TypeScript frontend, PostgreSQL database, and advanced AI integration. This technical 
+                documentation provides comprehensive details for development, deployment, and maintenance.
+            </div>
+        </div>
+
+        <!-- Technology Stack -->
+        <div class="tech-stack">
+            <!-- Backend Technologies -->
+            <div class="stack-section">
+                <div class="stack-header">
+                    <span class="stack-icon">🐍</span>
+                    <div class="stack-title">Backend Technologies</div>
+                    <div class="stack-subtitle">API, Processing & AI Integration</div>
+                </div>
+                <div class="stack-body">
+                    <ul class="tech-list">
+                        <li>FastAPI <span class="tech-version">v0.104.1</span></li>
+                        <li>Python <span class="tech-version">v3.11+</span></li>
+                        <li>Pydantic <span class="tech-version">v2.4.2</span></li>
+                        <li>SQLAlchemy <span class="tech-version">v2.0.23</span></li>
+                        <li>Alembic <span class="tech-version">v1.12.1</span></li>
+                        <li>Uvicorn <span class="tech-version">v0.24.0</span></li>
+                        <li>OpenAI SDK <span class="tech-version">v1.3.5</span></li>
+                        <li>Anthropic SDK <span class="tech-version">v0.7.7</span></li>
+                        <li>Celery <span class="tech-version">v5.3.4</span></li>
+                        <li>Redis <span class="tech-version">v5.0.1</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Frontend Technologies -->
+            <div class="stack-section">
+                <div class="stack-header">
+                    <span class="stack-icon">⚛️</span>
+                    <div class="stack-title">Frontend Technologies</div>
+                    <div class="stack-subtitle">User Interface & Experience</div>
+                </div>
+                <div class="stack-body">
+                    <ul class="tech-list">
+                        <li>React <span class="tech-version">v18.2.0</span></li>
+                        <li>TypeScript <span class="tech-version">v5.2.2</span></li>
+                        <li>Vite <span class="tech-version">v4.5.0</span></li>
+                        <li>Tailwind CSS <span class="tech-version">v3.3.5</span></li>
+                        <li>React Router <span class="tech-version">v6.17.0</span></li>
+                        <li>React Query <span class="tech-version">v4.36.1</span></li>
+                        <li>Zustand <span class="tech-version">v4.4.6</span></li>
+                        <li>Chart.js <span class="tech-version">v4.4.0</span></li>
+                        <li>React Hook Form <span class="tech-version">v7.47.0</span></li>
+                        <li>Framer Motion <span class="tech-version">v10.16.5</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Database & Storage -->
+            <div class="stack-section">
+                <div class="stack-header">
+                    <span class="stack-icon">🗄️</span>
+                    <div class="stack-title">Database & Storage</div>
+                    <div class="stack-subtitle">Data Management & Persistence</div>
+                </div>
+                <div class="stack-body">
+                    <ul class="tech-list">
+                        <li>PostgreSQL <span class="tech-version">v15.4</span></li>
+                        <li>Redis <span class="tech-version">v7.2.3</span></li>
+                        <li>AWS S3 <span class="tech-version">Compatible</span></li>
+                        <li>pgAdmin <span class="tech-version">v7.8</span></li>
+                        <li>Connection Pooling <span class="tech-version">pgbouncer</span></li>
+                        <li>Backup Solutions <span class="tech-version">pg_dump</span></li>
+                        <li>Time Series <span class="tech-version">TimescaleDB</span></li>
+                        <li>Full Text Search <span class="tech-version">pg_trgm</span></li>
+                        <li>Vector Search <span class="tech-version">pgvector</span></li>
+                        <li>JSON Support <span class="tech-version">JSONB</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- AI & ML Technologies -->
+            <div class="stack-section">
+                <div class="stack-header">
+                    <span class="stack-icon">🤖</span>
+                    <div class="stack-title">AI & ML Technologies</div>
+                    <div class="stack-subtitle">Intelligence & Analytics</div>
+                </div>
+                <div class="stack-body">
+                    <ul class="tech-list">
+                        <li>OpenAI GPT-4 <span class="tech-version">Turbo</span></li>
+                        <li>Claude 3.5 <span class="tech-version">Sonnet</span></li>
+                        <li>Gemini <span class="tech-version">1.5 Pro</span></li>
+                        <li>Hugging Face <span class="tech-version">Transformers</span></li>
+                        <li>spaCy <span class="tech-version">v3.7.2</span></li>
+                        <li>scikit-learn <span class="tech-version">v1.3.2</span></li>
+                        <li>TensorFlow <span class="tech-version">v2.14.0</span></li>
+                        <li>PyTorch <span class="tech-version">v2.1.1</span></li>
+                        <li>LangChain <span class="tech-version">v0.0.350</span></li>
+                        <li>Pandas <span class="tech-version">v2.1.3</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- DevOps & Deployment -->
+            <div class="stack-section">
+                <div class="stack-header">
+                    <span class="stack-icon">🚀</span>
+                    <div class="stack-title">DevOps & Deployment</div>
+                    <div class="stack-subtitle">Infrastructure & Operations</div>
+                </div>
+                <div class="stack-body">
+                    <ul class="tech-list">
+                        <li>Docker <span class="tech-version">v24.0.7</span></li>
+                        <li>Docker Compose <span class="tech-version">v2.23.0</span></li>
+                        <li>Nginx <span class="tech-version">v1.25.3</span></li>
+                        <li>GitHub Actions <span class="tech-version">CI/CD</span></li>
+                        <li>AWS EC2 <span class="tech-version">Cloud</span></li>
+                        <li>AWS RDS <span class="tech-version">Database</span></li>
+                        <li>CloudFront <span class="tech-version">CDN</span></li>
+                        <li>Terraform <span class="tech-version">v1.6.4</span></li>
+                        <li>Prometheus <span class="tech-version">Monitoring</span></li>
+                        <li>Grafana <span class="tech-version">Dashboards</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Security & Compliance -->
+            <div class="stack-section">
+                <div class="stack-header">
+                    <span class="stack-icon">🔒</span>
+                    <div class="stack-title">Security & Compliance</div>
+                    <div class="stack-subtitle">Data Protection & Access Control</div>
+                </div>
+                <div class="stack-body">
+                    <ul class="tech-list">
+                        <li>OAuth 2.0 <span class="tech-version">Authentication</span></li>
+                        <li>JWT Tokens <span class="tech-version">Authorization</span></li>
+                        <li>bcrypt <span class="tech-version">Password Hash</span></li>
+                        <li>SSL/TLS <span class="tech-version">Encryption</span></li>
+                        <li>RBAC <span class="tech-version">Role Control</span></li>
+                        <li>Rate Limiting <span class="tech-version">Security</span></li>
+                        <li>Input Validation <span class="tech-version">Pydantic</span></li>
+                        <li>CORS <span class="tech-version">Cross-Origin</span></li>
+                        <li>Audit Logging <span class="tech-version">Compliance</span></li>
+                        <li>Data Encryption <span class="tech-version">At Rest</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Architecture -->
+        <div class="architecture-diagram">
+            <div class="diagram-title">🏗️ System Architecture Overview</div>
+            <div class="architecture-layers">
+                <div class="arch-layer">
+                    <div class="layer-title">
+                        <span>🌐</span>
+                        <span>Presentation Layer</span>
+                    </div>
+                    <div class="layer-description">
+                        User-facing interface built with React TypeScript, providing responsive design, 
+                        real-time updates, and interactive data visualization components.
+                    </div>
+                    <div class="layer-components">
+                        <span class="component-tag">React Components</span>
+                        <span class="component-tag">TypeScript</span>
+                        <span class="component-tag">Tailwind CSS</span>
+                        <span class="component-tag">Chart.js</span>
+                        <span class="component-tag">React Router</span>
+                    </div>
+                </div>
+
+                <div class="arch-layer">
+                    <div class="layer-title">
+                        <span>⚡</span>
+                        <span>API Gateway Layer</span>
+                    </div>
+                    <div class="layer-description">
+                        FastAPI-based REST API with automatic documentation, request validation, 
+                        authentication middleware, and rate limiting for secure data access.
+                    </div>
+                    <div class="layer-components">
+                        <span class="component-tag">FastAPI</span>
+                        <span class="component-tag">Pydantic Models</span>
+                        <span class="component-tag">OAuth 2.0</span>
+                        <span class="component-tag">Rate Limiting</span>
+                        <span class="component-tag">CORS</span>
+                    </div>
+                </div>
+
+                <div class="arch-layer">
+                    <div class="layer-title">
+                        <span>🧠</span>
+                        <span>Business Logic Layer</span>
+                    </div>
+                    <div class="layer-description">
+                        Core application logic including score calculation engine, AI agent orchestration, 
+                        data processing pipelines, and strategic analysis algorithms.
+                    </div>
+                    <div class="layer-components">
+                        <span class="component-tag">Score Calculator</span>
+                        <span class="component-tag">AI Agents</span>
+                        <span class="component-tag">Data Processors</span>
+                        <span class="component-tag">Analytics Engine</span>
+                        <span class="component-tag">Export Manager</span>
+                    </div>
+                </div>
+
+                <div class="arch-layer">
+                    <div class="layer-title">
+                        <span>🤖</span>
+                        <span>AI Integration Layer</span>
+                    </div>
+                    <div class="layer-description">
+                        Multi-modal AI system with 12 specialized agents for data acquisition, analysis, 
+                        validation, and strategic recommendations with confidence scoring.
+                    </div>
+                    <div class="layer-components">
+                        <span class="component-tag">OpenAI GPT-4</span>
+                        <span class="component-tag">Claude 3.5</span>
+                        <span class="component-tag">Computer Vision</span>
+                        <span class="component-tag">NLP Pipeline</span>
+                        <span class="component-tag">ML Models</span>
+                    </div>
+                </div>
+
+                <div class="arch-layer">
+                    <div class="layer-title">
+                        <span>💾</span>
+                        <span>Data Persistence Layer</span>
+                    </div>
+                    <div class="layer-description">
+                        PostgreSQL database with optimized schemas, Redis caching, file storage, 
+                        and backup systems ensuring data integrity and performance.
+                    </div>
+                    <div class="layer-components">
+                        <span class="component-tag">PostgreSQL</span>
+                        <span class="component-tag">Redis Cache</span>
+                        <span class="component-tag">S3 Storage</span>
+                        <span class="component-tag">Backup System</span>
+                        <span class="component-tag">Migration Tools</span>
+                    </div>
+                </div>
+
+                <div class="arch-layer">
+                    <div class="layer-title">
+                        <span>🔌</span>
+                        <span>External Integration Layer</span>
+                    </div>
+                    <div class="layer-description">
+                        Integration with external data sources including Congress.gov, social media APIs, 
+                        news feeds, and third-party political data providers.
+                    </div>
+                    <div class="layer-components">
+                        <span class="component-tag">Congress.gov API</span>
+                        <span class="component-tag">News APIs</span>
+                        <span class="component-tag">Social Media</span>
+                        <span class="component-tag">Data Scrapers</span>
+                        <span class="component-tag">Webhooks</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Database Schema -->
+        <div class="database-schema">
+            <div class="schema-title">🗄️ Database Schema Design</div>
+            <div class="schema-tables">
+                <div class="schema-table">
+                    <div class="table-header">legislators</div>
+                    <div class="table-fields">
+                        <div class="field-item">
+                            <span class="field-name">id</span>
+                            <span class="field-type">SERIAL PK</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">name</span>
+                            <span class="field-type">VARCHAR(255)</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">state</span>
+                            <span class="field-type">VARCHAR(50)</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">party</span>
+                            <span class="field-type">VARCHAR(50)</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">chamber</span>
+                            <span class="field-type">VARCHAR(20)</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">committee</span>
+                            <span class="field-type">VARCHAR(255)</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">score</span>
+                            <span class="field-type">INTEGER</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">photo_url</span>
+                            <span class="field-type">TEXT</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">bio</span>
+                            <span class="field-type">TEXT</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="schema-table">
+                    <div class="table-header">topics</div>
+                    <div class="table-fields">
+                        <div class="field-item">
+                            <span class="field-name">id</span>
+                            <span class="field-type">SERIAL PK</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">name</span>
+                            <span class="field-type">VARCHAR(255)</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">description</span>
+                            <span class="field-type">TEXT</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">priority</span>
+                            <span class="field-type">INTEGER</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">created_at</span>
+                            <span class="field-type">TIMESTAMP</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">updated_at</span>
+                            <span class="field-type">TIMESTAMP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="schema-table">
+                    <div class="table-header">issues</div>
+                    <div class="table-fields">
+                        <div class="field-item">
+                            <span class="field-name">id</span>
+                            <span class="field-type">SERIAL PK</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">topic_id</span>
+                            <span class="field-type">INTEGER FK</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">name</span>
+                            <span class="field-type">VARCHAR(255)</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">description</span>
+                            <span class="field-type">TEXT</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">weight</span>
+                            <span class="field-type">DECIMAL(5,2)</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">created_at</span>
+                            <span class="field-type">TIMESTAMP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="schema-table">
+                    <div class="table-header">keywords</div>
+                    <div class="table-fields">
+                        <div class="field-item">
+                            <span class="field-name">id</span>
+                            <span class="field-type">SERIAL PK</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">issue_id</span>
+                            <span class="field-type">INTEGER FK</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">keyword</span>
+                            <span class="field-type">VARCHAR(255)</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">ai_enhanced</span>
+                            <span class="field-type">BOOLEAN</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">confidence</span>
+                            <span class="field-type">DECIMAL(5,2)</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">created_at</span>
+                            <span class="field-type">TIMESTAMP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="schema-table">
+                    <div class="table-header">scorecards</div>
+                    <div class="table-fields">
+                        <div class="field-item">
+                            <span class="field-name">id</span>
+                            <span class="field-type">SERIAL PK</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">legislator_id</span>
+                            <span class="field-type">INTEGER FK</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">issue_id</span>
+                            <span class="field-type">INTEGER FK</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">score</span>
+                            <span class="field-type">INTEGER</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">confidence</span>
+                            <span class="field-type">DECIMAL(5,2)</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">calculated_at</span>
+                            <span class="field-type">TIMESTAMP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="schema-table">
+                    <div class="table-header">ai_agents</div>
+                    <div class="table-fields">
+                        <div class="field-item">
+                            <span class="field-name">id</span>
+                            <span class="field-type">SERIAL PK</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">name</span>
+                            <span class="field-type">VARCHAR(255)</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">type</span>
+                            <span class="field-type">VARCHAR(100)</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">status</span>
+                            <span class="field-type">VARCHAR(50)</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">config</span>
+                            <span class="field-type">JSONB</span>
+                        </div>
+                        <div class="field-item">
+                            <span class="field-name">last_run</span>
+                            <span class="field-type">TIMESTAMP</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Documentation -->
+        <div class="api-documentation">
+            <div class="api-title">🔌 RESTful API Endpoints</div>
+            <div class="api-endpoints">
+                <div class="api-endpoint">
+                    <div>
+                        <span class="endpoint-method method-get">GET</span>
+                        <span class="endpoint-path">/api/v1/legislators</span>
+                    </div>
+                    <div class="endpoint-description">
+                        Retrieve all legislators with optional filtering by state, party, chamber, or score range.
+                        Supports pagination, sorting, and search functionality.
+                    </div>
+                </div>
+
+                <div class="api-endpoint">
+                    <div>
+                        <span class="endpoint-method method-get">GET</span>
+                        <span class="endpoint-path">/api/v1/legislators/{id}</span>
+                    </div>
+                    <div class="endpoint-description">
+                        Get detailed information for a specific legislator including full scorecard, 
+                        voting history, and AI analysis results.
+                    </div>
+                </div>
+
+                <div class="api-endpoint">
+                    <div>
+                        <span class="endpoint-method method-post">POST</span>
+                        <span class="endpoint-path">/api/v1/scorecards/calculate</span>
+                    </div>
+                    <div class="endpoint-description">
+                        Trigger scorecard calculation for specified legislators and issues using the 
+                        AI-powered score calculation engine with real-time processing.
+                    </div>
+                </div>
+
+                <div class="api-endpoint">
+                    <div>
+                        <span class="endpoint-method method-get">GET</span>
+                        <span class="endpoint-path">/api/v1/exports/pdf</span>
+                    </div>
+                    <div class="endpoint-description">
+                        Generate and download professional PDF reports with customizable templates, 
+                        data selections, and formatting options.
+                    </div>
+                </div>
+
+                <div class="api-endpoint">
+                    <div>
+                        <span class="endpoint-method method-post">POST</span>
+                        <span class="endpoint-path">/api/v1/ai-agents/process</span>
+                    </div>
+                    <div class="endpoint-description">
+                        Execute AI agent processing pipeline for data enhancement, analysis, and 
+                        strategic recommendation generation with confidence scoring.
+                    </div>
+                </div>
+
+                <div class="api-endpoint">
+                    <div>
+                        <span class="endpoint-method method-get">GET</span>
+                        <span class="endpoint-path">/api/v1/analytics/dashboard</span>
+                    </div>
+                    <div class="endpoint-description">
+                        Retrieve dashboard analytics including score distributions, trends, 
+                        comparative analysis, and key performance indicators.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deployment Information -->
+        <div class="deployment-info">
+            <div class="deployment-title">🚀 Deployment & Infrastructure</div>
+            <div class="deployment-grid">
+                <div class="deployment-item">
+                    <h4>🐳 <span>Containerization</span></h4>
+                    <p>Full Docker containerization with multi-stage builds, optimized images, and development/production configurations for consistent deployment across environments.</p>
+                </div>
+                <div class="deployment-item">
+                    <h4>☁️ <span>Cloud Infrastructure</span></h4>
+                    <p>AWS-based deployment with EC2 instances, RDS database, S3 storage, CloudFront CDN, and auto-scaling groups for high availability and performance.</p>
+                </div>
+                <div class="deployment-item">
+                    <h4>🔄 <span>CI/CD Pipeline</span></h4>
+                    <p>GitHub Actions workflow with automated testing, security scanning, building, and deployment to staging and production environments with rollback capabilities.</p>
+                </div>
+                <div class="deployment-item">
+                    <h4>📊 <span>Monitoring & Logging</span></h4>
+                    <p>Comprehensive monitoring with Prometheus metrics, Grafana dashboards, centralized logging, health checks, and automated alerting for system reliability.</p>
+                </div>
+                <div class="deployment-item">
+                    <h4>🔧 <span>Configuration Management</span></h4>
+                    <p>Environment-specific configurations with secure secret management, feature flags, and infrastructure as code using Terraform for reproducible deployments.</p>
+                </div>
+                <div class="deployment-item">
+                    <h4>📈 <span>Scalability & Performance</span></h4>
+                    <p>Horizontal scaling capabilities, load balancing, database optimization, caching strategies, and CDN integration for optimal performance under load.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Features -->
+        <div class="security-section">
+            <div class="security-title">🔒 Security & Compliance Features</div>
+            <div class="security-features">
+                <div class="security-feature">
+                    <h4>🔐 <span>Authentication & Authorization</span></h4>
+                    <p>OAuth 2.0 with JWT tokens, role-based access control (RBAC), multi-factor authentication, and secure session management with automatic token refresh.</p>
+                </div>
+                <div class="security-feature">
+                    <h4>🛡️ <span>Data Protection</span></h4>
+                    <p>End-to-end encryption, data at rest encryption, secure API communications over HTTPS/TLS, and compliance with data protection regulations.</p>
+                </div>
+                <div class="security-feature">
+                    <h4>🔍 <span>Input Validation & Sanitization</span></h4>
+                    <p>Comprehensive input validation using Pydantic models, SQL injection prevention, XSS protection, and CSRF token validation for secure data handling.</p>
+                </div>
+                <div class="security-feature">
+                    <h4>📝 <span>Audit Logging & Compliance</span></h4>
+                    <p>Complete audit trail logging, user activity tracking, data access monitoring, and compliance reporting for regulatory requirements and security analysis.</p>
+                </div>
+                <div class="security-feature">
+                    <h4>⚡ <span>Rate Limiting & DDoS Protection</span></h4>
+                    <p>API rate limiting, request throttling, DDoS protection through CloudFront, and automated blocking of suspicious activity patterns.</p>
+                </div>
+                <div class="security-feature">
+                    <h4>🔒 <span>Secure Development Practices</span></h4>
+                    <p>Security-first development approach with code scanning, dependency vulnerability checks, security testing, and regular security updates and patches.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add any interactive functionality for the technical documentation
+        console.log('Friedkin Scorecard Technical Documentation Loaded');
+        console.log('Architecture: FastAPI + React + PostgreSQL + AI Integration');
+        console.log('AI Agents: 12 specialized agents for comprehensive political intelligence');
+        console.log('Security: OAuth 2.0, JWT, RBAC, encryption, audit logging');
+        console.log('Deployment: Docker, AWS, CI/CD, monitoring, auto-scaling');
+    </script>
+</body>
+</html>

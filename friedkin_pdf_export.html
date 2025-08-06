@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friedkin Scorecard - PDF Export System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f1419 0%, #1a2332 50%, #2d3748 100%);
+            color: #e2e8f0;
+            overflow-x: auto;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(45, 55, 72, 0.95);
+            padding: 15px 20px;
+            border-bottom: 3px solid #4299e1;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .header h1 {
+            color: #63b3ed;
+            font-size: 24px;
+            display: inline-block;
+        }
+
+        .nav-menu {
+            float: right;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            border: 2px solid #4299e1;
+            border-radius: 8px;
+            background: transparent;
+            color: #63b3ed;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .nav-btn:hover {
+            background: #4299e1;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background: #4299e1;
+            color: white;
+        }
+
+        .main-content {
+            margin-top: 80px;
+            padding: 20px;
+        }
+
+        .export-overview {
+            background: rgba(45, 55, 72, 0.8);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+
+        .overview-title {
+            color: #63b3ed;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .overview-description {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #cbd5e0;
+            max-width: 800px;
+            margin: 0 auto 30px auto;
+        }
+
+        .export-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .export-type {
+            background: linear-gradient(135deg, #2d3748, #4a5568);
+            border: 3px solid #4299e1;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .export-type:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(66, 153, 225, 0.3);
+        }
+
+        .export-header {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .export-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .export-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .export-subtitle {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .export-body {
+            padding: 25px;
+        }
+
+        .export-features {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .export-features li {
+            padding: 5px 0;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            color: #cbd5e0;
+        }
+
+        .export-features li::before {
+            content: "✓";
+            color: #38a169;
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        .export-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #4299e1;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(66, 153, 225, 0.2);
+            color: #63b3ed;
+            border: 1px solid #4299e1;
+        }
+
+        .btn-primary:hover {
+            background: #3182ce;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(66, 153, 225, 0.3);
+        }
+
+        .template-gallery {
+            background: rgba(66, 153, 225, 0.1);
+            border: 2px solid #4299e1;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        .gallery-title {
+            color: #63b3ed;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .template-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .template-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .template-preview {
+            height: 150px;
+            background: linear-gradient(135deg, #f7fafc, #e2e8f0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4a5568;
+            font-size: 48px;
+        }
+
+        .template-info {
+            padding: 15px;
+            color: #2d3748;
+        }
+
+        .template-name {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .template-desc {
+            font-size: 12px;
+            color: #718096;
+        }
+
+        .advanced-features {
+            background: rgba(45, 55, 72, 0.8);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        .features-title {
+            color: #63b3ed;
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-item {
+            background: rgba(66, 153, 225, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid #4299e1;
+        }
+
+        .feature-item h4 {
+            color: #63b3ed;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feature-item p {
+            font-size: 14px;
+            color: #cbd5e0;
+            line-height: 1.5;
+        }
+
+        .export-workflow {
+            background: rgba(66, 153, 225, 0.1);
+            border: 2px solid #4299e1;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        .workflow-title {
+            color: #63b3ed;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .workflow-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .workflow-step {
+            background: rgba(45, 55, 72, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            flex: 1;
+            min-width: 180px;
+            position: relative;
+        }
+
+        .workflow-step::after {
+            content: "→";
+            position: absolute;
+            right: -25px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #4299e1;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .workflow-step:last-child::after {
+            display: none;
+        }
+
+        .step-number {
+            background: #4299e1;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin: 0 auto 10px auto;
+        }
+
+        .step-title {
+            color: #63b3ed;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .step-desc {
+            font-size: 12px;
+            color: #cbd5e0;
+        }
+
+        .demo-section {
+            background: rgba(45, 55, 72, 0.8);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        .demo-title {
+            color: #63b3ed;
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .demo-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .demo-btn {
+            padding: 15px 30px;
+            border: 2px solid #4299e1;
+            border-radius: 10px;
+            background: transparent;
+            color: #63b3ed;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .demo-btn:hover {
+            background: #4299e1;
+            color: white;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📄 Friedkin Scorecard - PDF Export System</h1>
+        <div class="nav-menu">
+            <a href="friedkin_main_erd.html" class="nav-btn">Main ERD</a>
+            <a href="friedkin_table_mockups.html" class="nav-btn">Table Mockups</a>
+            <a href="friedkin_scorecard.html" class="nav-btn">Scorecard</a>
+            <a href="friedkin_ai_agents.html" class="nav-btn">AI Agents</a>
+            <a href="friedkin_pdf_export.html" class="nav-btn active">PDF Export</a>
+            <a href="friedkin_technical_docs.html" class="nav-btn">Technical Docs</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <!-- Export Overview -->
+        <div class="export-overview">
+            <div class="overview-title">📄 Professional PDF Export & Document Generation</div>
+            <div class="overview-description">
+                The Friedkin Scorecard features a comprehensive document export system powered by advanced AI. 
+                Generate professional PDFs, Excel reports, PowerPoint presentations, and custom documents 
+                with automated formatting, branding, and strategic insights integration.
+            </div>
+        </div>
+
+        <!-- Export Types -->
+        <div class="export-types">
+            <!-- Executive Summary PDF -->
+            <div class="export-type" onclick="previewExport('executive')">
+                <div class="export-header">
+                    <span class="export-icon">📋</span>
+                    <div class="export-title">Executive Summary PDF</div>
+                    <div class="export-subtitle">High-level strategic overview</div>
+                </div>
+                <div class="export-body">
+                    <ul class="export-features">
+                        <li>Executive summary with key findings</li>
+                        <li>Top-ranked legislators overview</li>
+                        <li>Strategic opportunities identification</li>
+                        <li>Risk assessment matrix</li>
+                        <li>Priority action recommendations</li>
+                        <li>Visual charts and infographics</li>
+                    </ul>
+                    <div class="export-actions">
+                        <button class="action-btn btn-primary" onclick="generateExecutive()">Generate PDF</button>
+                        <button class="action-btn btn-secondary" onclick="customizeExecutive()">Customize</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Scorecard PDF -->
+            <div class="export-type" onclick="previewExport('scorecard')">
+                <div class="export-header">
+                    <span class="export-icon">📊</span>
+                    <div class="export-title">Detailed Scorecard PDF</div>
+                    <div class="export-subtitle">Comprehensive legislator analysis</div>
+                </div>
+                <div class="export-body">
+                    <ul class="export-features">
+                        <li>Individual legislator scorecards</li>
+                        <li>Issue-by-issue breakdown</li>
+                        <li>Voting history analysis</li>
+                        <li>AI confidence indicators</li>
+                        <li>Comparative rankings</li>
+                        <li>Historical trend analysis</li>
+                    </ul>
+                    <div class="export-actions">
+                        <button class="action-btn btn-primary" onclick="generateScorecard()">Generate PDF</button>
+                        <button class="action-btn btn-secondary" onclick="customizeScorecard()">Customize</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Excel Data Export -->
+            <div class="export-type" onclick="previewExport('excel')">
+                <div class="export-header">
+                    <span class="export-icon">📈</span>
+                    <div class="export-title">Excel Data Export</div>
+                    <div class="export-subtitle">Interactive spreadsheet analysis</div>
+                </div>
+                <div class="export-body">
+                    <ul class="export-features">
+                        <li>Complete legislator database</li>
+                        <li>Filterable and sortable columns</li>
+                        <li>Pivot table templates</li>
+                        <li>Automated chart generation</li>
+                        <li>Formula-based calculations</li>
+                        <li>Data validation rules</li>
+                    </ul>
+                    <div class="export-actions">
+                        <button class="action-btn btn-primary" onclick="generateExcel()">Generate Excel</button>
+                        <button class="action-btn btn-secondary" onclick="customizeExcel()">Customize</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PowerPoint Presentation -->
+            <div class="export-type" onclick="previewExport('powerpoint')">
+                <div class="export-header">
+                    <span class="export-icon">📽️</span>
+                    <div class="export-title">PowerPoint Presentation</div>
+                    <div class="export-subtitle">Ready-to-present briefings</div>
+                </div>
+                <div class="export-body">
+                    <ul class="export-features">
+                        <li>Professional slide templates</li>
+                        <li>Automated chart embedding</li>
+                        <li>Speaker notes integration</li>
+                        <li>Custom branding application</li>
+                        <li>Interactive elements</li>
+                        <li>Export-ready formats</li>
+                    </ul>
+                    <div class="export-actions">
+                        <button class="action-btn btn-primary" onclick="generatePowerPoint()">Generate PPT</button>
+                        <button class="action-btn btn-secondary" onclick="customizePowerPoint()">Customize</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Custom Report Builder -->
+            <div class="export-type" onclick="previewExport('custom')">
+                <div class="export-header">
+                    <span class="export-icon">🎯</span>
+                    <div class="export-title">Custom Report Builder</div>
+                    <div class="export-subtitle">Tailored document generation</div>
+                </div>
+                <div class="export-body">
+                    <ul class="export-features">
+                        <li>Drag-and-drop report builder</li>
+                        <li>Custom section selection</li>
+                        <li>Variable data inclusion</li>
+                        <li>Template customization</li>
+                        <li>Branding and styling options</li>
+                        <li>Scheduled generation</li>
+                    </ul>
+                    <div class="export-actions">
+                        <button class="action-btn btn-primary" onclick="openCustomBuilder()">Build Report</button>
+                        <button class="action-btn btn-secondary" onclick="viewCustomTemplates()">Templates</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Automated Scheduling -->
+            <div class="export-type" onclick="previewExport('scheduled')">
+                <div class="export-header">
+                    <span class="export-icon">⏰</span>
+                    <div class="export-title">Automated Scheduling</div>
+                    <div class="export-subtitle">Recurring report generation</div>
+                </div>
+                <div class="export-body">
+                    <ul class="export-features">
+                        <li>Daily, weekly, monthly schedules</li>
+                        <li>Automatic email distribution</li>
+                        <li>Version control tracking</li>
+                        <li>Change detection alerts</li>
+                        <li>Stakeholder notifications</li>
+                        <li>Archive management</li>
+                    </ul>
+                    <div class="export-actions">
+                        <button class="action-btn btn-primary" onclick="setupScheduling()">Setup Schedule</button>
+                        <button class="action-btn btn-secondary" onclick="viewSchedules()">View Active</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Template Gallery -->
+        <div class="template-gallery">
+            <div class="gallery-title">🎨 Professional Document Templates</div>
+            <div class="template-grid">
+                <div class="template-card" onclick="selectTemplate('friedkin-executive')">
+                    <div class="template-preview">📋</div>
+                    <div class="template-info">
+                        <div class="template-name">Friedkin Executive</div>
+                        <div class="template-desc">Clean, professional layout for executive briefings</div>
+                    </div>
+                </div>
+                <div class="template-card" onclick="selectTemplate('legislative-analysis')">
+                    <div class="template-preview">📊</div>
+                    <div class="template-info">
+                        <div class="template-name">Legislative Analysis</div>
+                        <div class="template-desc">Detailed scorecard with comprehensive data tables</div>
+                    </div>
+                </div>
+                <div class="template-card" onclick="selectTemplate('strategic-briefing')">
+                    <div class="template-preview">🎯</div>
+                    <div class="template-info">
+                        <div class="template-name">Strategic Briefing</div>
+                        <div class="template-desc">Action-oriented format with recommendations focus</div>
+                    </div>
+                </div>
+                <div class="template-card" onclick="selectTemplate('comparative-report')">
+                    <div class="template-preview">📈</div>
+                    <div class="template-info">
+                        <div class="template-name">Comparative Report</div>
+                        <div class="template-desc">Side-by-side legislator comparisons with charts</div>
+                    </div>
+                </div>
+                <div class="template-card" onclick="selectTemplate('monitoring-dashboard')">
+                    <div class="template-preview">📊</div>
+                    <div class="template-info">
+                        <div class="template-name">Monitoring Dashboard</div>
+                        <div class="template-desc">Real-time metrics with key performance indicators</div>
+                    </div>
+                </div>
+                <div class="template-card" onclick="selectTemplate('custom-branded')">
+                    <div class="template-preview">🏢</div>
+                    <div class="template-info">
+                        <div class="template-name">Custom Branded</div>
+                        <div class="template-desc">Fully customizable with your organization's branding</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Workflow -->
+        <div class="export-workflow">
+            <div class="workflow-title">🔄 Professional Document Generation Workflow</div>
+            <div class="workflow-steps">
+                <div class="workflow-step">
+                    <div class="step-number">1</div>
+                    <div class="step-title">Data Collection</div>
+                    <div class="step-desc">AI agents gather and validate all scorecard data</div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Template Selection</div>
+                    <div class="step-desc">Choose from professional templates or custom designs</div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-number">3</div>
+                    <div class="step-title">Content Generation</div>
+                    <div class="step-desc">AI-powered content creation with strategic insights</div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-number">4</div>
+                    <div class="step-title">Quality Assurance</div>
+                    <div class="step-desc">Automated formatting and content validation</div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-number">5</div>
+                    <div class="step-title">Professional Output</div>
+                    <div class="step-desc">High-quality PDF generation with secure watermarking</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Features -->
+        <div class="advanced-features">
+            <div class="features-title">🚀 Advanced Export Features</div>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <h4>🎨 <span>Custom Branding</span></h4>
+                    <p>Apply organization logos, colors, and styling to all exported documents for professional brand consistency.</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🔒 <span>Security & Watermarking</span></h4>
+                    <p>Secure document generation with custom watermarks, access controls, and confidentiality markings.</p>
+                </div>
+                <div class="feature-item">
+                    <h4>📊 <span>Interactive Charts</span></h4>
+                    <p>Automatically generated charts and visualizations with professional styling and data accuracy validation.</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🔄 <span>Version Control</span></h4>
+                    <p>Track document versions, changes, and revisions with automated archiving and comparison tools.</p>
+                </div>
+                <div class="feature-item">
+                    <h4>📧 <span>Distribution Management</span></h4>
+                    <p>Automated email distribution with stakeholder lists, delivery confirmation, and read receipts.</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🌐 <span>Multi-format Support</span></h4>
+                    <p>Export to PDF, Excel, PowerPoint, Word, CSV, and other formats with format-specific optimizations.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Demo Section -->
+        <div class="demo-section">
+            <div class="demo-title">🎬 Live Export Demonstrations</div>
+            <div class="demo-controls">
+                <button class="demo-btn" onclick="demoExecutivePDF()">
+                    📋 <span>Demo Executive PDF</span>
+                </button>
+                <button class="demo-btn" onclick="demoScorecardPDF()">
+                    📊 <span>Demo Scorecard PDF</span>
+                </button>
+                <button class="demo-btn" onclick="demoExcelExport()">
+                    📈 <span>Demo Excel Export</span>
+                </button>
+                <button class="demo-btn" onclick="demoCustomReport()">
+                    🎯 <span>Demo Custom Report</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function previewExport(type) {
+            const exportTypes = {
+                'executive': 'Executive Summary PDF with strategic overview and key recommendations',
+                'scorecard': 'Detailed Scorecard PDF with comprehensive legislator analysis',
+                'excel': 'Interactive Excel Export with filterable data and pivot tables',
+                'powerpoint': 'Professional PowerPoint Presentation with charts and insights',
+                'custom': 'Custom Report Builder for tailored document generation',
+                'scheduled': 'Automated Scheduling for recurring report distribution'
+            };
+            
+            alert(`Preview: ${exportTypes[type]}\n\nThis would show a live preview of the ${type} export format with sample data and formatting options.`);
+        }
+
+        function generateExecutive() {
+            alert(`Generating Executive Summary PDF...\n\n📋 Creating professional executive briefing with:\n• Strategic overview and key findings\n• Top-ranked legislators summary\n• Risk assessment matrix\n• Priority action recommendations\n• Visual charts and infographics\n• Friedkin Group branding\n\n⏱️ Estimated completion: 30 seconds`);
+        }
+
+        function generateScorecard() {
+            alert(`Generating Detailed Scorecard PDF...\n\n📊 Creating comprehensive analysis with:\n• Individual legislator profiles\n• Issue-by-issue scoring breakdown\n• Voting history analysis\n• AI confidence indicators\n• Comparative rankings\n• Historical trend charts\n\n⏱️ Estimated completion: 45 seconds`);
+        }
+
+        function generateExcel() {
+            alert(`Generating Excel Data Export...\n\n📈 Creating interactive spreadsheet with:\n• Complete legislator database\n• Filterable and sortable columns\n• Automated pivot tables\n• Formula-based calculations\n• Chart templates\n• Data validation rules\n\n⏱️ Estimated completion: 20 seconds`);
+        }
+
+        function generatePowerPoint() {
+            alert(`Generating PowerPoint Presentation...\n\n📽️ Creating professional briefing with:\n• Executive summary slides\n• Key findings visualization\n• Legislator ranking charts\n• Strategic recommendations\n• Speaker notes\n• Custom Friedkin branding\n\n⏱️ Estimated completion: 60 seconds`);
+        }
+
+        function openCustomBuilder() {
+            alert(`Opening Custom Report Builder...\n\n🎯 Features include:\n• Drag-and-drop interface\n• Section selection (Executive Summary, Detailed Scores, Charts, etc.)\n• Data filtering options\n• Template customization\n• Branding controls\n• Preview functionality\n• Save template option\n\nThis would open an interactive report builder interface.`);
+        }
+
+        function setupScheduling() {
+            alert(`Setting up Automated Scheduling...\n\n⏰ Configuration options:\n• Schedule frequency (daily, weekly, monthly)\n• Report types and formats\n• Distribution lists\n• Email templates\n• Change detection settings\n• Archive management\n• Notification preferences\n\nThis would open a scheduling configuration wizard.`);
+        }
+
+        function selectTemplate(templateId) {
+            const templates = {
+                'friedkin-executive': 'Clean, professional layout optimized for executive briefings with strategic focus',
+                'legislative-analysis': 'Comprehensive data presentation with detailed scorecards and analysis tables',
+                'strategic-briefing': 'Action-oriented format emphasizing recommendations and next steps',
+                'comparative-report': 'Side-by-side legislator comparisons with charts and ranking visualizations',
+                'monitoring-dashboard': 'Real-time metrics display with KPIs and performance indicators',
+                'custom-branded': 'Fully customizable template with organization branding and styling options'
+            };
+            
+            alert(`Selected Template: ${templateId}\n\n${templates[templateId]}\n\nThis template would be applied to your next export. You can further customize colors, fonts, layouts, and content sections.`);
+        }
+
+        function demoExecutivePDF() {
+            alert(`🎬 Executive PDF Demo\n\nGenerating sample executive summary with:\n\n📋 Executive Summary\n• Key findings: 15 high-priority legislators identified\n• Strategic opportunities: 3 major bills for engagement\n• Risk assessment: 2 potential opposition areas\n\n📊 Visual Elements\n• Legislator ranking chart\n• Issue priority matrix\n• Geographic distribution map\n\n🎯 Recommendations\n• Immediate action items\n• Long-term strategy\n• Resource allocation\n\n✅ Professional formatting with Friedkin branding applied`);
+        }
+
+        function demoScorecardPDF() {
+            alert(`🎬 Scorecard PDF Demo\n\nGenerating detailed scorecard with:\n\n👤 Legislator Profiles\n• Sen. Bernie Sanders (VT) - Score: 94\n• Rep. Nancy Pelosi (CA) - Score: 91\n• Sen. Mitch McConnell (KY) - Score: 72\n\n📊 Detailed Analysis\n• Issue-by-issue breakdown\n• Voting pattern analysis\n• AI confidence levels\n• Historical trends\n\n📈 Comparative Rankings\n• State-by-state comparison\n• Party affiliation analysis\n• Committee influence scoring\n\n✅ Professional charts and tables with data validation`);
+        }
+
+        function demoExcelExport() {
+            alert(`🎬 Excel Export Demo\n\nGenerating interactive spreadsheet with:\n\n📊 Data Sheets\n• Legislators (435 House + 100 Senate)\n• Issues and Keywords\n• Scoring Details\n• Historical Data\n\n🔧 Interactive Features\n• Filter by state, party, committee\n• Sort by score, alphabetical, etc.\n• Pivot table templates\n• Automated chart generation\n\n📈 Analysis Tools\n• Formula-based calculations\n• Conditional formatting\n• Data validation\n• Chart templates\n\n✅ Ready for further analysis and manipulation`);
+        }
+
+        function demoCustomReport() {
+            alert(`🎬 Custom Report Demo\n\nOpening report builder with:\n\n🎯 Content Selection\n• Choose specific legislators\n• Select relevant issues\n• Include/exclude sections\n• Add custom analysis\n\n🎨 Design Options\n• Template selection\n• Color scheme\n• Logo placement\n• Font preferences\n\n📊 Data Visualization\n• Chart types and styles\n• Table formatting\n• Infographic elements\n• Interactive elements\n\n✅ Live preview with drag-and-drop interface`);
+        }
+
+        function customizeExecutive() {
+            alert(`Customizing Executive Summary...\n\n🎨 Customization Options:\n• Section inclusion/exclusion\n• Chart types and styles\n• Color scheme selection\n• Logo and branding\n• Page layout options\n• Font preferences\n• Header/footer content\n\nThis would open a customization interface.`);
+        }
+
+        function customizeScorecard() {
+            alert(`Customizing Scorecard Format...\n\n📊 Customization Options:\n• Legislator selection criteria\n• Issue focus areas\n• Score display format\n• Chart and table styles\n• Confidence indicator display\n• Comparative analysis options\n• Layout preferences\n\nThis would open a scorecard customization interface.`);
+        }
+
+        function customizeExcel() {
+            alert(`Customizing Excel Export...\n\n📈 Customization Options:\n• Sheet structure and naming\n• Column selection and ordering\n• Pivot table configuration\n• Chart template selection\n• Formula and calculation setup\n• Formatting preferences\n• Data validation rules\n\nThis would open an Excel customization interface.`);
+        }
+
+        function customizePowerPoint() {
+            alert(`Customizing PowerPoint Presentation...\n\n📽️ Customization Options:\n• Slide template selection\n• Content section choices\n• Chart and visual styles\n• Speaker notes inclusion\n• Animation preferences\n• Branding and color scheme\n• Layout and timing\n\nThis would open a PowerPoint customization interface.`);
+        }
+
+        function viewCustomTemplates() {
+            alert(`Custom Templates Library\n\n📁 Available Templates:\n• Friedkin Executive (Default)\n• Legislative Analysis (Detailed)\n• Strategic Briefing (Action-focused)\n• Comparative Report (Side-by-side)\n• Monitoring Dashboard (Metrics)\n• Custom Branded (Fully customizable)\n\n➕ Create New Template\n🔧 Edit Existing Templates\n📤 Import/Export Templates`);
+        }
+
+        function viewSchedules() {
+            alert(`Active Scheduled Reports\n\n📅 Current Schedules:\n• Weekly Executive Summary (Mondays 9 AM)\n• Monthly Detailed Scorecard (1st of month)\n• Daily Monitoring Update (Weekdays 6 AM)\n• Quarterly Strategic Analysis (End of quarter)\n\n⏸️ Pause Schedules\n✏️ Edit Schedules\n➕ Create New Schedule\n📊 View Report History`);
+        }
+    </script>
+</body>
+</html>

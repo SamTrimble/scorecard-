@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friedkin ERD - Information Flow & Relationships</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #333;
+            overflow: hidden;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 20px;
+            border-bottom: 3px solid #2a5298;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #1e3c72;
+            font-size: 24px;
+            display: inline-block;
+        }
+
+        .header .controls {
+            float: right;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #2a5298;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1e3c72;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100vw;
+            height: calc(100vh - 80px);
+            overflow: auto;
+            background: 
+                radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        }
+
+        .canvas {
+            position: relative;
+            width: 2500px;
+            height: 1800px;
+            margin: 20px;
+        }
+
+        .entity {
+            position: absolute;
+            background: white;
+            border: 3px solid #2a5298;
+            border-radius: 12px;
+            min-width: 220px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+            cursor: move;
+            transition: all 0.3s ease;
+        }
+
+        .entity:hover {
+            box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+            transform: translateY(-3px);
+        }
+
+        .entity.selected {
+            border-color: #ff6b35;
+            box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.4);
+        }
+
+        .entity.core-entity {
+            border-color: #2a5298;
+        }
+
+        .entity.junction-entity {
+            border-color: #28a745;
+        }
+
+        .entity.analytical-entity {
+            border-color: #ff6b35;
+        }
+
+        .entity.business-entity {
+            border-color: #6f42c1;
+        }
+
+        .entity-header {
+            color: white;
+            padding: 12px 16px;
+            border-radius: 9px 9px 0 0;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .core-entity .entity-header {
+            background: linear-gradient(135deg, #2a5298, #1e3c72);
+        }
+
+        .junction-entity .entity-header {
+            background: linear-gradient(135deg, #28a745, #1e7e34);
+        }
+
+        .analytical-entity .entity-header {
+            background: linear-gradient(135deg, #ff6b35, #e55100);
+        }
+
+        .business-entity .entity-header {
+            background: linear-gradient(135deg, #6f42c1, #5a32a3);
+        }
+
+        .entity-type {
+            font-size: 10px;
+            opacity: 0.9;
+            background: rgba(255,255,255,0.25);
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        .entity-body {
+            padding: 16px;
+        }
+
+        .attribute {
+            padding: 6px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .attribute:last-child {
+            border-bottom: none;
+        }
+
+        .attribute-name {
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+        }
+
+        .attribute-type {
+            color: #666;
+            font-size: 11px;
+        }
+
+        .pk::before {
+            content: "🔑";
+            margin-right: 6px;
+        }
+
+        .fk::before {
+            content: "🔗";
+            margin-right: 6px;
+        }
+
+        .pk {
+            color: #ff6b35;
+            font-weight: bold;
+        }
+
+        .fk {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        /* Relationship Lines */
+        .relationship-line {
+            position: absolute;
+            background: #2a5298;
+            transform-origin: 0 50%;
+            pointer-events: none;
+            z-index: 1;
+            height: 3px;
+        }
+
+        .relationship-line.one-to-one {
+            background: #ff6b35;
+            height: 4px;
+        }
+
+        .relationship-line.one-to-many {
+            background: #2a5298;
+            height: 3px;
+        }
+
+        .relationship-line.many-to-many {
+            background: #28a745;
+            height: 4px;
+            border-top: 2px dashed #fff;
+            border-bottom: 2px dashed #fff;
+        }
+
+        .relationship-line.self-reference {
+            background: #6f42c1;
+            height: 3px;
+        }
+
+        /* Relationship Endpoints */
+        .relationship-start, .relationship-end {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            z-index: 3;
+            border: 2px solid white;
+        }
+
+        .relationship-start.one {
+            background: #ff6b35;
+        }
+
+        .relationship-start.many {
+            background: #2a5298;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            border-radius: 0;
+        }
+
+        .relationship-end.one {
+            background: #ff6b35;
+        }
+
+        .relationship-end.many {
+            background: #2a5298;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            border-radius: 0;
+        }
+
+        /* Relationship Labels */
+        .relationship-label {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #2a5298;
+            border: 2px solid #2a5298;
+            pointer-events: none;
+            z-index: 4;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .relationship-label.one-to-one {
+            border-color: #ff6b35;
+            color: #ff6b35;
+        }
+
+        .relationship-label.many-to-many {
+            border-color: #28a745;
+            color: #28a745;
+        }
+
+        .relationship-label.self-reference {
+            border-color: #6f42c1;
+            color: #6f42c1;
+        }
+
+        /* Information Flow Arrows */
+        .flow-arrow {
+            position: absolute;
+            width: 0;
+            height: 0;
+            z-index: 2;
+        }
+
+        .flow-arrow.right {
+            border-left: 12px solid #ff6b35;
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+        }
+
+        .flow-arrow.left {
+            border-right: 12px solid #ff6b35;
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+        }
+
+        .flow-arrow.up {
+            border-bottom: 12px solid #ff6b35;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+        }
+
+        .flow-arrow.down {
+            border-top: 12px solid #ff6b35;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+        }
+
+        /* Information Flow Labels */
+        .flow-label {
+            position: absolute;
+            background: linear-gradient(135deg, #ff6b35, #e55100);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            z-index: 5;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        /* Legend */
+        .legend {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 12px;
+            border: 3px solid #2a5298;
+            font-size: 12px;
+            z-index: 1000;
+            max-width: 300px;
+        }
+
+        .legend h4 {
+            margin-bottom: 15px;
+            color: #1e3c72;
+            border-bottom: 2px solid #2a5298;
+            padding-bottom: 5px;
+        }
+
+        .legend-section {
+            margin-bottom: 15px;
+        }
+
+        .legend-section h5 {
+            margin-bottom: 8px;
+            color: #2a5298;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 6px 0;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 4px;
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+
+        .legend-icon {
+            margin-right: 10px;
+            font-size: 16px;
+        }
+
+        /* Controls */
+        .zoom-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 1000;
+        }
+
+        .zoom-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: none;
+            background: #2a5298;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .zoom-btn:hover {
+            background: #1e3c72;
+            transform: scale(1.1);
+        }
+
+        /* Flow Animation */
+        @keyframes flowPulse {
+            0% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+            100% { opacity: 0.6; transform: scale(1); }
+        }
+
+        .flow-arrow.animated {
+            animation: flowPulse 2s ease-in-out infinite;
+        }
+
+        .relationship-line.animated {
+            animation: flowPulse 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏛️ Friedkin ERD - Information Flow & Relationships</h1>
+        <div class="controls">
+            <button class="btn btn-primary" onclick="toggleFlowAnimation()">Toggle Flow Animation</button>
+            <button class="btn btn-primary" onclick="showRelationshipTypes()">Show Relationships</button>
+            <button class="btn btn-primary" onclick="resetView()">Reset View</button>
+        </div>
+    </div>
+
+    <div class="canvas-container" id="canvasContainer">
+        <div class="canvas" id="canvas"></div>
+    </div>
+
+    <div class="zoom-controls">
+        <button class="zoom-btn" onclick="zoomIn()">+</button>
+        <button class="zoom-btn" onclick="zoomOut()">−</button>
+    </div>
+
+    <div class="legend">
+        <h4>🔗 Relationship Types</h4>
+        
+        <div class="legend-section">
+            <h5>Cardinality</h5>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ff6b35; height: 4px;"></div>
+                <span>One-to-One (1:1)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #2a5298; height: 3px;"></div>
+                <span>One-to-Many (1:M)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #28a745; height: 4px; border-top: 1px dashed #fff;"></div>
+                <span>Many-to-Many (M:M)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #6f42c1; height: 3px;"></div>
+                <span>Self-Reference</span>
+            </div>
+        </div>
+
+        <div class="legend-section">
+            <h5>Entity Types</h5>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #2a5298; height: 8px; width: 8px; border-radius: 50%;"></div>
+                <span>Core Entity</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #28a745; height: 8px; width: 8px; border-radius: 50%;"></div>
+                <span>Junction Entity</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ff6b35; height: 8px; width: 8px; border-radius: 50%;"></div>
+                <span>Analytical Entity</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #6f42c1; height: 8px; width: 8px; border-radius: 50%;"></div>
+                <span>Business Entity</span>
+            </div>
+        </div>
+
+        <div class="legend-section">
+            <h5>Attributes</h5>
+            <div class="legend-item">
+                <span class="legend-icon">🔑</span>
+                <span>Primary Key</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-icon">🔗</span>
+                <span>Foreign Key</span>
+            </div>
+        </div>
+
+        <div class="legend-section">
+            <h5>Information Flow</h5>
+            <div class="legend-item">
+                <div class="flow-arrow right" style="position: static; margin-right: 10px;"></div>
+                <span>Data Flow Direction</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced entity definitions with clear positioning for flow
+        const entities = {
+            // TOP ROW - CORE DATA SOURCES
+            advocacy_organizations: {
+                name: 'ADVOCACY_ORGANIZATIONS',
+                type: 'Core Entity',
+                category: 'core-entity',
+                position: { x: 100, y: 100 },
+                attributes: [
+                    { name: 'organization_id', type: 'SERIAL', isPK: true },
+                    { name: 'name', type: 'VARCHAR(255)' },
+                    { name: 'acronym', type: 'VARCHAR(20)' },
+                    { name: 'type', type: 'VARCHAR(100)' },
+                    { name: 'industry_sector', type: 'VARCHAR(100)' },
+                    { name: 'parent_organization_id', type: 'INTEGER', isFK: true }
+                ],
+                description: "Source: NADA, UEFA, ATA, SIFMA etc."
+            },
+
+            legislators: {
+                name: 'LEGISLATORS',
+                type: 'Core Entity',
+                category: 'core-entity',
+                position: { x: 600, y: 100 },
+                attributes: [
+                    { name: 'legislator_id', type: 'SERIAL', isPK: true },
+                    { name: 'first_name', type: 'VARCHAR(100)' },
+                    { name: 'last_name', type: 'VARCHAR(100)' },
+                    { name: 'party', type: 'VARCHAR(50)' },
+                    { name: 'state', type: 'VARCHAR(2)' },
+                    { name: 'chamber', type: 'VARCHAR(20)' },
+                    { name: 'committee_memberships', type: 'JSONB' }
+                ],
+                description: "House & Senate Members"
+            },
+
+            friedkin_business_units: {
+                name: 'FRIEDKIN_BUSINESS_UNITS',
+                type: 'Business Entity',
+                category: 'business-entity',
+                position: { x: 1100, y: 100 },
+                attributes: [
+                    { name: 'business_unit_id', type: 'SERIAL', isPK: true },
+                    { name: 'name', type: 'VARCHAR(255)' },
+                    { name: 'type', type: 'VARCHAR(100)' },
+                    { name: 'annual_revenue', type: 'BIGINT' },
+                    { name: 'parent_company_id', type: 'INTEGER', isFK: true }
+                ],
+                description: "Gulf States Toyota, AS Roma, etc."
+            },
+
+            // SECOND ROW - POLICY & LEGISLATION
+            advocacy_positions: {
+                name: 'ADVOCACY_POSITIONS',
+                type: 'Core Entity',
+                category: 'core-entity',
+                position: { x: 100, y: 400 },
+                attributes: [
+                    { name: 'position_id', type: 'SERIAL', isPK: true },
+                    { name: 'organization_id', type: 'INTEGER', isFK: true },
+                    { name: 'issue_title', type: 'VARCHAR(500)' },
+                    { name: 'friedkin_business_sector', type: 'VARCHAR(200)' },
+                    { name: 'friedkin_impact_level', type: 'VARCHAR(20)' },
+                    { name: 'strategic_importance', type: 'VARCHAR(50)' }
+                ],
+                description: "735 Policy Positions"
+            },
+
+            legislative_bills: {
+                name: 'LEGISLATIVE_BILLS',
+                type: 'Core Entity',
+                category: 'core-entity',
+                position: { x: 600, y: 400 },
+                attributes: [
+                    { name: 'bill_id', type: 'SERIAL', isPK: true },
+                    { name: 'bill_number', type: 'VARCHAR(50)' },
+                    { name: 'title', type: 'VARCHAR(1000)' },
+                    { name: 'sponsor_legislator_id', type: 'INTEGER', isFK: true },
+                    { name: 'status', type: 'VARCHAR(100)' },
+                    { name: 'introduced_date', type: 'DATE' }
+                ],
+                description: "Tracked Legislation"
+            },
+
+            // THIRD ROW - JUNCTION TABLES
+            bill_positions: {
+                name: 'BILL_POSITIONS',
+                type: 'Junction Entity',
+                category: 'junction-entity',
+                position: { x: 350, y: 650 },
+                attributes: [
+                    { name: 'bill_position_id', type: 'SERIAL', isPK: true },
+                    { name: 'bill_id', type: 'INTEGER', isFK: true },
+                    { name: 'position_id', type: 'INTEGER', isFK: true },
+                    { name: 'support_oppose', type: 'VARCHAR(20)' },
+                    { name: 'importance_weight', type: 'INTEGER' }
+                ],
+                description: "Links Bills to Advocacy Positions"
+            },
+
+            votes: {
+                name: 'VOTES',
+                type: 'Junction Entity',
+                category: 'junction-entity',
+                position: { x: 600, y: 700 },
+                attributes: [
+                    { name: 'vote_id', type: 'SERIAL', isPK: true },
+                    { name: 'bill_id', type: 'INTEGER', isFK: true },
+                    { name: 'legislator_id', type: 'INTEGER', isFK: true },
+                    { name: 'vote_value', type: 'VARCHAR(20)' },
+                    { name: 'vote_date', type: 'DATE' }
+                ],
+                description: "Individual Legislator Votes"
+            },
+
+            // BOTTOM ROW - ANALYTICAL OUTPUT
+            scorecards: {
+                name: 'SCORECARDS',
+                type: 'Analytical Entity',
+                category: 'analytical-entity',
+                position: { x: 850, y: 950 },
+                attributes: [
+                    { name: 'scorecard_id', type: 'SERIAL', isPK: true },
+                    { name: 'legislator_id', type: 'INTEGER', isFK: true },
+                    { name: 'overall_score', type: 'DECIMAL(5,2)' },
+                    { name: 'automotive_score', type: 'DECIMAL(5,2)' },
+                    { name: 'hospitality_score', type: 'DECIMAL(5,2)' },
+                    { name: 'sports_score', type: 'DECIMAL(5,2)' },
+                    { name: 'alignment_percentage', type: 'DECIMAL(5,2)' }
+                ],
+                description: "Final Friedkin Scorecards"
+            }
+        };
+
+        // Enhanced relationships with clear cardinality and flow direction
+        const relationships = [
+            // ONE-TO-MANY RELATIONSHIPS
+            {
+                from: 'advocacy_organizations',
+                to: 'advocacy_positions',
+                type: '1:M',
+                cardinality: 'one-to-many',
+                flow: 'down',
+                label: 'has many',
+                description: 'One organization has many positions'
+            },
+            {
+                from: 'legislators',
+                to: 'legislative_bills',
+                type: '1:M',
+                cardinality: 'one-to-many',
+                flow: 'down',
+                label: 'sponsors',
+                description: 'One legislator sponsors many bills'
+            },
+            {
+                from: 'legislators',
+                to: 'votes',
+                type: '1:M',
+                cardinality: 'one-to-many',
+                flow: 'down',
+                label: 'casts',
+                description: 'One legislator casts many votes'
+            },
+            {
+                from: 'legislative_bills',
+                to: 'votes',
+                type: '1:M',
+                cardinality: 'one-to-many',
+                flow: 'down',
+                label: 'receives',
+                description: 'One bill receives many votes'
+            },
+            {
+                from: 'legislators',
+                to: 'scorecards',
+                type: '1:M',
+                cardinality: 'one-to-many',
+                flow: 'down',
+                label: 'generates',
+                description: 'One legislator has many scorecards over time'
+            },
+
+            // MANY-TO-MANY RELATIONSHIPS (via junction tables)
+            {
+                from: 'advocacy_positions',
+                to: 'bill_positions',
+                type: 'M:M',
+                cardinality: 'many-to-many',
+                flow: 'right',
+                label: 'affects',
+                description: 'Many positions affect many bills'
+            },
+            {
+                from: 'legislative_bills',
+                to: 'bill_positions',
+                type: 'M:M',
+                cardinality: 'many-to-many',
+                flow: 'down',
+                label: 'links to',
+                description: 'Many bills link to many positions'
+            },
+
+            // SELF-REFERENCING
+            {
+                from: 'friedkin_business_units',
+                to: 'friedkin_business_units',
+                type: '1:M',
+                cardinality: 'self-reference',
+                flow: 'self',
+                label: 'owns',
+                description: 'Parent company owns subsidiaries'
+            },
+
+            // INFORMATION FLOW TO SCORECARDS
+            {
+                from: 'votes',
+                to: 'scorecards',
+                type: 'FLOW',
+                cardinality: 'information-flow',
+                flow: 'right',
+                label: 'calculates',
+                description: 'Votes flow into scorecard calculation'
+            },
+            {
+                from: 'bill_positions',
+                to: 'scorecards',
+                type: 'FLOW',
+                cardinality: 'information-flow',
+                flow: 'right',
+                label: 'weights',
+                description: 'Bill positions provide weighting for scores'
+            }
+        ];
+
+        let currentZoom = 1;
+        let selectedEntity = null;
+        let flowAnimationEnabled = false;
+
+        function initERD() {
+            const canvas = document.getElementById('canvas');
+            
+            // Create entities
+            Object.keys(entities).forEach(entityKey => {
+                createEntityElement(entityKey, entities[entityKey]);
+            });
+
+            // Draw relationships with enhanced visualization
+            setTimeout(() => {
+                drawEnhancedRelationships();
+            }, 100);
+        }
+
+        function createEntityElement(entityKey, entity) {
+            const canvas = document.getElementById('canvas');
+            const entityDiv = document.createElement('div');
+            entityDiv.className = `entity ${entity.category}`;
+            entityDiv.id = entityKey;
+            entityDiv.style.left = entity.position.x + 'px';
+            entityDiv.style.top = entity.position.y + 'px';
+
+            // Entity header
+            const header = document.createElement('div');
+            header.className = 'entity-header';
+            header.innerHTML = `
+                <span>${entity.name}</span>
+                <span class="entity-type">${entity.type}</span>
+            `;
+
+            // Entity body with attributes
+            const body = document.createElement('div');
+            body.className = 'entity-body';
+
+            // Add description
+            const description = document.createElement('div');
+            description.style.cssText = 'font-style: italic; color: #666; font-size: 11px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid #f0f0f0;';
+            description.textContent = entity.description;
+            body.appendChild(description);
+
+            entity.attributes.forEach(attr => {
+                const attrDiv = document.createElement('div');
+                attrDiv.className = 'attribute';
+                
+                let attrClass = '';
+                if (attr.isPK) attrClass = 'pk';
+                else if (attr.isFK) attrClass = 'fk';
+
+                attrDiv.innerHTML = `
+                    <span class="attribute-name ${attrClass}">${attr.name}</span>
+                    <span class="attribute-type">${attr.type}</span>
+                `;
+                body.appendChild(attrDiv);
+            });
+
+            entityDiv.appendChild(header);
+            entityDiv.appendChild(body);
+            canvas.appendChild(entityDiv);
+
+            // Add event listeners
+            entityDiv.addEventListener('click', () => selectEntity(entityKey));
+        }
+
+        function drawEnhancedRelationships() {
+            // Clear existing lines
+            document.querySelectorAll('.relationship-line, .relationship-label, .flow-arrow, .flow-label, .relationship-start, .relationship-end').forEach(el => el.remove());
+
+            relationships.forEach(rel => {
+                const fromEntity = document.getElementById(rel.from);
+                const toEntity = document.getElementById(rel.to);
+                
+                if (fromEntity && toEntity) {
+                    if (rel.cardinality === 'self-reference') {
+                        drawSelfReference(fromEntity, rel);
+                    } else {
+                        drawEnhancedRelationshipLine(fromEntity, toEntity, rel);
+                    }
+                }
+            });
+        }
+
+        function drawEnhancedRelationshipLine(fromEl, toEl, relationship) {
+            const canvas = document.getElementById('canvas');
+            
+            const fromRect = fromEl.getBoundingClientRect();
+            const toRect = toEl.getBoundingClientRect();
+            const canvasRect = canvas.getBoundingClientRect();
+
+            // Calculate connection points
+            let fromX, fromY, toX, toY;
+
+            // Determine connection points based on relative positions
+            if (fromRect.top < toRect.top) {
+                // From is above To
+                fromX = fromRect.left - canvasRect.left + fromRect.width / 2;
+                fromY = fromRect.bottom - canvasRect.top;
+                toX = toRect.left - canvasRect.left + toRect.width / 2;
+                toY = toRect.top - canvasRect.top;
+            } else if (fromRect.left < toRect.left) {
+                // From is to the left of To
+                fromX = fromRect.right - canvasRect.left;
+                fromY = fromRect.top - canvasRect.top + fromRect.height / 2;
+                toX = toRect.left - canvasRect.left;
+                toY = toRect.top - canvasRect.top + toRect.height / 2;
+            } else {
+                // Default center-to-center
+                fromX = fromRect.left - canvasRect.left + fromRect.width / 2;
+                fromY = fromRect.top - canvasRect.top + fromRect.height / 2;
+                toX = toRect.left - canvasRect.left + toRect.width / 2;
+                toY = toRect.top - canvasRect.top + toRect.height / 2;
+            }
+
+            const length = Math.sqrt(Math.pow(toX - fromX, 2) + Math.pow(toY - fromY, 2));
+            const angle = Math.atan2(toY - fromY, toX - fromX) * 180 / Math.PI;
+
+            // Create enhanced line
+            const line = document.createElement('div');
+            line.className = `relationship-line ${relationship.cardinality}`;
+            if (flowAnimationEnabled) line.classList.add('animated');
+            
+            line.style.width = length + 'px';
+            line.style.left = fromX + 'px';
+            line.style.top = fromY + 'px';
+            line.style.transform = `rotate(${angle}deg)`;
+
+            // Create relationship endpoints
+            const startPoint = document.createElement('div');
+            startPoint.className = `relationship-start ${relationship.type.split(':')[0] === '1' ? 'one' : 'many'}`;
+            startPoint.style.left = fromX - 8 + 'px';
+            startPoint.style.top = fromY - 8 + 'px';
+
+            const endPoint = document.createElement('div');
+            endPoint.className = `relationship-end ${relationship.type.split(':')[1] === '1' ? 'one' : 'many'}`;
+            endPoint.style.left = toX - 8 + 'px';
+            endPoint.style.top = toY - 8 + 'px';
+
+            // Create enhanced label
+            const label = document.createElement('div');
+            label.className = `relationship-label ${relationship.cardinality}`;
+            label.innerHTML = `
+                <div style="font-weight: bold;">${relationship.type}</div>
+                <div style="font-size: 10px; opacity: 0.8;">${relationship.label}</div>
+            `;
+            label.style.left = (fromX + toX) / 2 - 30 + 'px';
+            label.style.top = (fromY + toY) / 2 - 20 + 'px';
+
+            // Add flow arrow for information flow
+            if (relationship.cardinality === 'information-flow' || relationship.flow !== 'self') {
+                const arrow = document.createElement('div');
+                const arrowDirection = getArrowDirection(fromX, fromY, toX, toY);
+                arrow.className = `flow-arrow ${arrowDirection}`;
+                if (flowAnimationEnabled) arrow.classList.add('animated');
+                
+                arrow.style.left = (fromX + toX) / 2 + 'px';
+                arrow.style.top = (fromY + toY) / 2 + 'px';
+                canvas.appendChild(arrow);
+            }
+
+            canvas.appendChild(line);
+            canvas.appendChild(startPoint);
+            canvas.appendChild(endPoint);
+            canvas.appendChild(label);
+        }
+
+        function drawSelfReference(entityEl, relationship) {
+            const canvas = document.getElementById('canvas');
+            const rect = entityEl.getBoundingClientRect();
+            const canvasRect = canvas.getBoundingClientRect();
+
+            const centerX = rect.left - canvasRect.left + rect.width / 2;
+            const centerY = rect.top - canvasRect.top + rect.height / 2;
+
+            // Create curved self-reference
+            const curve = document.createElement('div');
+            curve.style.cssText = `
+                position: absolute;
+                width: 60px;
+                height: 60px;
+                border: 3px solid #6f42c1;
+                border-radius: 50%;
+                border-bottom: none;
+                left: ${centerX + rect.width/2 - 30}px;
+                top: ${centerY - 30}px;
+                z-index: 1;
+            `;
+
+            const label = document.createElement('div');
+            label.className = 'relationship-label self-reference';
+            label.innerHTML = `
+                <div style="font-weight: bold;">${relationship.type}</div>
+                <div style="font-size: 10px; opacity: 0.8;">${relationship.label}</div>
+            `;
+            label.style.left = centerX + rect.width/2 + 20 + 'px';
+            label.style.top = centerY - 20 + 'px';
+
+            canvas.appendChild(curve);
+            canvas.appendChild(label);
+        }
+
+        function getArrowDirection(fromX, fromY, toX, toY) {
+            const deltaX = toX - fromX;
+            const deltaY = toY - fromY;
+            
+            if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                return deltaX > 0 ? 'right' : 'left';
+            } else {
+                return deltaY > 0 ? 'down' : 'up';
+            }
+        }
+
+        function selectEntity(entityKey) {
+            // Remove previous selection
+            document.querySelectorAll('.entity').forEach(el => el.classList.remove('selected'));
+            
+            // Select new entity
+            const entityEl = document.getElementById(entityKey);
+            entityEl.classList.add('selected');
+            selectedEntity = entityKey;
+
+            // Highlight related entities and show flow
+            highlightInformationFlow(entityKey);
+        }
+
+        function highlightInformationFlow(entityKey) {
+            // Remove previous highlights
+            document.querySelectorAll('.entity').forEach(el => {
+                el.style.opacity = '0.4';
+                el.classList.remove('highlight');
+            });
+
+            // Highlight selected entity
+            const selectedEl = document.getElementById(entityKey);
+            selectedEl.style.opacity = '1';
+            selectedEl.classList.add('selected');
+
+            // Highlight related entities in the information flow
+            const relatedEntities = new Set([entityKey]);
+            
+            // Find direct relationships
+            relationships.forEach(rel => {
+                if (rel.from === entityKey) {
+                    relatedEntities.add(rel.to);
+                }
+                if (rel.to === entityKey) {
+                    relatedEntities.add(rel.from);
+                }
+            });
+
+            // Highlight all related entities
+            relatedEntities.forEach(entity => {
+                const el = document.getElementById(entity);
+                if (el) {
+                    el.style.opacity = '1';
+                    el.classList.add('highlight');
+                }
+            });
+        }
+
+        function toggleFlowAnimation() {
+            flowAnimationEnabled = !flowAnimationEnabled;
+            drawEnhancedRelationships();
+        }
+
+        function showRelationshipTypes() {
+            alert(`
+🔗 FRIEDKIN ERD RELATIONSHIP ANALYSIS
+
+ONE-TO-MANY (1:M) - Blue Lines:
+• Organizations → Advocacy Positions (NADA has 50+ positions)
+• Legislators → Bills (Senator sponsors multiple bills)
+• Legislators → Votes (Senator votes on 100+ bills)
+• Bills → Votes (One bill gets 535 total votes)
+
+MANY-TO-MANY (M:M) - Green Dashed Lines:
+• Bills ↔ Advocacy Positions (via Bill_Positions junction)
+• Infrastructure Bill affects NADA, ATA, Hotel Association positions
+
+SELF-REFERENCE - Purple Curved Lines:
+• Friedkin Business Units (Friedkin Group owns subsidiaries)
+
+INFORMATION FLOW - Orange Arrows:
+• Data flows from source entities → junction tables → analytical outputs
+• Votes + Bill Positions → Scorecard Calculation
+
+ENTITY TYPES:
+🔵 Core Entities: Primary data sources (Legislators, Bills, Organizations)
+🟢 Junction Entities: Link many-to-many relationships
+🟠 Analytical Entities: Calculated outputs (Scorecards)
+🟣 Business Entities: Friedkin-specific business context
+            `);
+        }
+
+        function zoomIn() {
+            currentZoom = Math.min(currentZoom * 1.2, 3);
+            applyZoom();
+        }
+
+        function zoomOut() {
+            currentZoom = Math.max(currentZoom * 0.8, 0.3);
+            applyZoom();
+        }
+
+        function applyZoom() {
+            const canvas = document.getElementById('canvas');
+            canvas.style.transform = `scale(${currentZoom})`;
+            canvas.style.transformOrigin = '0 0';
+        }
+
+        function resetView() {
+            currentZoom = 1;
+            applyZoom();
+            
+            // Reset entity opacity
+            document.querySelectorAll('.entity').forEach(el => {
+                el.style.opacity = '1';
+                el.classList.remove('selected', 'highlight');
+            });
+            
+            selectedEntity = null;
+            drawEnhancedRelationships();
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initERD);
+    </script>
+</body>
+</html>

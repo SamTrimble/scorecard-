@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friedkin Scorecard - Table Mockups</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f1419 0%, #1a2332 50%, #2d3748 100%);
+            color: #e2e8f0;
+            overflow-x: auto;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(45, 55, 72, 0.95);
+            padding: 15px 20px;
+            border-bottom: 3px solid #4299e1;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .header h1 {
+            color: #63b3ed;
+            font-size: 24px;
+            display: inline-block;
+        }
+
+        .nav-menu {
+            float: right;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            border: 2px solid #4299e1;
+            border-radius: 8px;
+            background: transparent;
+            color: #63b3ed;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .nav-btn:hover {
+            background: #4299e1;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background: #4299e1;
+            color: white;
+        }
+
+        .main-content {
+            margin-top: 80px;
+            padding: 20px;
+        }
+
+        .mockup-section {
+            background: rgba(45, 55, 72, 0.8);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        .section-title {
+            color: #63b3ed;
+            font-size: 24px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #4299e1;
+            padding-bottom: 10px;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            margin: 20px 0;
+        }
+
+        .table-header {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .table-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            padding: 8px 16px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 6px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            color: #2d3748;
+        }
+
+        .data-table th {
+            background: #f7fafc;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #2d3748;
+            border-bottom: 2px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+
+        .data-table tr:hover {
+            background: #f7fafc;
+        }
+
+        .score-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 11px;
+            color: white;
+        }
+
+        .score-high { background: #38a169; }
+        .score-medium { background: #d69e2e; }
+        .score-low { background: #e53e3e; }
+
+        .party-badge {
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 11px;
+            color: white;
+        }
+
+        .party-democrat { background: #3182ce; }
+        .party-republican { background: #e53e3e; }
+        .party-independent { background: #805ad5; }
+
+        .photo-placeholder {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .scorecard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .scorecard-item {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            color: #2d3748;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid #4299e1;
+        }
+
+        .scorecard-legislator {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .scorecard-meta {
+            font-size: 12px;
+            color: #718096;
+            margin-bottom: 15px;
+        }
+
+        .score-display {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .score-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #4299e1;
+        }
+
+        .score-bar {
+            flex: 1;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .score-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #4299e1;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-primary:hover {
+            background: #3182ce;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .export-section {
+            background: rgba(66, 153, 225, 0.1);
+            border: 2px solid #4299e1;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+
+        .export-title {
+            color: #63b3ed;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .export-options {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .export-btn {
+            padding: 12px 20px;
+            border: 2px solid #4299e1;
+            border-radius: 8px;
+            background: transparent;
+            color: #63b3ed;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .export-btn:hover {
+            background: #4299e1;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📊 Friedkin Scorecard - Table & Scorecard Mockups</h1>
+        <div class="nav-menu">
+            <a href="friedkin_main_erd.html" class="nav-btn">Main ERD</a>
+            <a href="friedkin_table_mockups.html" class="nav-btn active">Table Mockups</a>
+            <a href="friedkin_scorecard.html" class="nav-btn">Scorecard</a>
+            <a href="friedkin_ai_agents.html" class="nav-btn">AI Agents</a>
+            <a href="friedkin_pdf_export.html" class="nav-btn">PDF Export</a>
+            <a href="friedkin_technical_docs.html" class="nav-btn">Technical Docs</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <!-- Legislators Table Mockup -->
+        <div class="mockup-section">
+            <div class="section-title">🏛️ Legislators Table - Interactive Mockup</div>
+            
+            <div class="table-container">
+                <div class="table-header">
+                    <div class="table-title">Congressional Legislators - Friedkin Scorecard</div>
+                    <div class="table-controls">
+                        <button class="control-btn" onclick="filterByParty('all')">All</button>
+                        <button class="control-btn" onclick="filterByParty('democrat')">Democrats</button>
+                        <button class="control-btn" onclick="filterByParty('republican')">Republicans</button>
+                        <button class="control-btn" onclick="sortByScore()">Sort by Score</button>
+                    </div>
+                </div>
+                
+                <table class="data-table" id="legislatorsTable">
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Name</th>
+                            <th>State</th>
+                            <th>Party</th>
+                            <th>Chamber</th>
+                            <th>Committee</th>
+                            <th>Friedkin Score</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-party="democrat">
+                            <td><div class="photo-placeholder">JB</div></td>
+                            <td><strong>Joe Biden Jr.</strong></td>
+                            <td>Delaware</td>
+                            <td><span class="party-badge party-democrat">Democrat</span></td>
+                            <td>Senate</td>
+                            <td>Foreign Relations</td>
+                            <td><span class="score-badge score-high">87</span></td>
+                            <td>
+                                <button class="action-btn btn-primary" onclick="viewProfile('biden')">View</button>
+                                <button class="action-btn btn-secondary" onclick="exportProfile('biden')">Export</button>
+                            </td>
+                        </tr>
+                        <tr data-party="republican">
+                            <td><div class="photo-placeholder">MM</div></td>
+                            <td><strong>Mitch McConnell</strong></td>
+                            <td>Kentucky</td>
+                            <td><span class="party-badge party-republican">Republican</span></td>
+                            <td>Senate</td>
+                            <td>Appropriations</td>
+                            <td><span class="score-badge score-medium">72</span></td>
+                            <td>
+                                <button class="action-btn btn-primary" onclick="viewProfile('mcconnell')">View</button>
+                                <button class="action-btn btn-secondary" onclick="exportProfile('mcconnell')">Export</button>
+                            </td>
+                        </tr>
+                        <tr data-party="democrat">
+                            <td><div class="photo-placeholder">NP</div></td>
+                            <td><strong>Nancy Pelosi</strong></td>
+                            <td>California</td>
+                            <td><span class="party-badge party-democrat">Democrat</span></td>
+                            <td>House</td>
+                            <td>Speaker Emeritus</td>
+                            <td><span class="score-badge score-high">91</span></td>
+                            <td>
+                                <button class="action-btn btn-primary" onclick="viewProfile('pelosi')">View</button>
+                                <button class="action-btn btn-secondary" onclick="exportProfile('pelosi')">Export</button>
+                            </td>
+                        </tr>
+                        <tr data-party="republican">
+                            <td><div class="photo-placeholder">KM</div></td>
+                            <td><strong>Kevin McCarthy</strong></td>
+                            <td>California</td>
+                            <td><span class="party-badge party-republican">Republican</span></td>
+                            <td>House</td>
+                            <td>House Leadership</td>
+                            <td><span class="score-badge score-low">45</span></td>
+                            <td>
+                                <button class="action-btn btn-primary" onclick="viewProfile('mccarthy')">View</button>
+                                <button class="action-btn btn-secondary" onclick="exportProfile('mccarthy')">Export</button>
+                            </td>
+                        </tr>
+                        <tr data-party="independent">
+                            <td><div class="photo-placeholder">BS</div></td>
+                            <td><strong>Bernie Sanders</strong></td>
+                            <td>Vermont</td>
+                            <td><span class="party-badge party-independent">Independent</span></td>
+                            <td>Senate</td>
+                            <td>Budget Committee</td>
+                            <td><span class="score-badge score-high">94</span></td>
+                            <td>
+                                <button class="action-btn btn-primary" onclick="viewProfile('sanders')">View</button>
+                                <button class="action-btn btn-secondary" onclick="exportProfile('sanders')">Export</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Scorecard Grid Mockup -->
+        <div class="mockup-section">
+            <div class="section-title">📈 Interactive Scorecards</div>
+            
+            <div class="scorecard-grid">
+                <div class="scorecard-item">
+                    <div class="scorecard-legislator">Sen. Bernie Sanders</div>
+                    <div class="scorecard-meta">Vermont • Independent • Budget Committee</div>
+                    <div class="score-display">
+                        <div class="score-number">94</div>
+                        <div class="score-bar">
+                            <div class="score-fill score-high" style="width: 94%"></div>
+                        </div>
+                    </div>
+                    <div style="font-size: 12px; color: #718096; margin: 10px 0;">
+                        <strong>Key Issues:</strong> Healthcare Reform (98), Climate Change (96), Financial Services (89)
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn btn-primary" onclick="viewDetailedScore('sanders')">Detailed Analysis</button>
+                        <button class="action-btn btn-secondary" onclick="exportScorecard('sanders')">Export PDF</button>
+                    </div>
+                </div>
+
+                <div class="scorecard-item">
+                    <div class="scorecard-legislator">Rep. Nancy Pelosi</div>
+                    <div class="scorecard-meta">California • Democrat • Speaker Emeritus</div>
+                    <div class="score-display">
+                        <div class="score-number">91</div>
+                        <div class="score-bar">
+                            <div class="score-fill score-high" style="width: 91%"></div>
+                        </div>
+                    </div>
+                    <div style="font-size: 12px; color: #718096; margin: 10px 0;">
+                        <strong>Key Issues:</strong> Infrastructure (93), Technology (95), Labor Rights (88)
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn btn-primary" onclick="viewDetailedScore('pelosi')">Detailed Analysis</button>
+                        <button class="action-btn btn-secondary" onclick="exportScorecard('pelosi')">Export PDF</button>
+                    </div>
+                </div>
+
+                <div class="scorecard-item">
+                    <div class="scorecard-legislator">Sen. Mitch McConnell</div>
+                    <div class="scorecard-meta">Kentucky • Republican • Appropriations</div>
+                    <div class="score-display">
+                        <div class="score-number">72</div>
+                        <div class="score-bar">
+                            <div class="score-fill score-medium" style="width: 72%"></div>
+                        </div>
+                    </div>
+                    <div style="font-size: 12px; color: #718096; margin: 10px 0;">
+                        <strong>Key Issues:</strong> Tax Policy (85), Judiciary (78), Defense (69)
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn btn-primary" onclick="viewDetailedScore('mcconnell')">Detailed Analysis</button>
+                        <button class="action-btn btn-secondary" onclick="exportScorecard('mcconnell')">Export PDF</button>
+                    </div>
+                </div>
+
+                <div class="scorecard-item">
+                    <div class="scorecard-legislator">Rep. Kevin McCarthy</div>
+                    <div class="scorecard-meta">California • Republican • House Leadership</div>
+                    <div class="score-display">
+                        <div class="score-number">45</div>
+                        <div class="score-bar">
+                            <div class="score-fill score-low" style="width: 45%"></div>
+                        </div>
+                    </div>
+                    <div style="font-size: 12px; color: #718096; margin: 10px 0;">
+                        <strong>Key Issues:</strong> Energy Policy (52), Immigration (41), Trade (43)
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn btn-primary" onclick="viewDetailedScore('mccarthy')">Detailed Analysis</button>
+                        <button class="action-btn btn-secondary" onclick="exportScorecard('mccarthy')">Export PDF</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Options -->
+        <div class="export-section">
+            <div class="export-title">📄 Export & PDF Generation Options</div>
+            <div class="export-options">
+                <button class="export-btn" onclick="exportFullTable()">
+                    📊 <span>Export Full Table</span>
+                </button>
+                <button class="export-btn" onclick="exportScorecards()">
+                    📈 <span>Export All Scorecards</span>
+                </button>
+                <button class="export-btn" onclick="exportExecutiveSummary()">
+                    📋 <span>Executive Summary</span>
+                </button>
+                <button class="export-btn" onclick="exportAnalysisReport()">
+                    📊 <span>Analysis Report</span>
+                </button>
+                <button class="export-btn" onclick="exportCustomReport()">
+                    🎯 <span>Custom Report</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function filterByParty(party) {
+            const rows = document.querySelectorAll('#legislatorsTable tbody tr');
+            rows.forEach(row => {
+                if (party === 'all' || row.dataset.party === party) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function sortByScore() {
+            const tbody = document.querySelector('#legislatorsTable tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            
+            rows.sort((a, b) => {
+                const scoreA = parseInt(a.querySelector('.score-badge').textContent);
+                const scoreB = parseInt(b.querySelector('.score-badge').textContent);
+                return scoreB - scoreA;
+            });
+            
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        function viewProfile(legislator) {
+            alert(`Viewing detailed profile for ${legislator}\n\nThis would open a detailed view with:\n• Complete voting history\n• Issue-by-issue scoring\n• AI analysis and insights\n• Photo and biography\n• Committee assignments\n• Contact information`);
+        }
+
+        function exportProfile(legislator) {
+            alert(`Exporting profile for ${legislator}\n\nGenerating PDF with:\n• Professional formatting\n• Friedkin branding\n• Charts and visualizations\n• Executive summary\n• Recommended actions`);
+        }
+
+        function viewDetailedScore(legislator) {
+            alert(`Detailed Score Analysis for ${legislator}\n\nThis would show:\n• Issue-by-issue breakdown\n• Voting pattern analysis\n• AI confidence levels\n• Historical score trends\n• Comparison with peers\n• Strategic recommendations`);
+        }
+
+        function exportScorecard(legislator) {
+            alert(`Exporting Scorecard PDF for ${legislator}\n\nGenerating professional document with:\n• Executive summary\n• Visual score displays\n• Issue analysis\n• Strategic insights\n• Action recommendations`);
+        }
+
+        function exportFullTable() {
+            alert(`Exporting Full Legislators Table\n\nGenerating comprehensive export with:\n• Complete legislator database\n• All scores and metrics\n• Filtering and sorting options\n• Professional formatting\n• Multiple format options (PDF, Excel, CSV)`);
+        }
+
+        function exportScorecards() {
+            alert(`Exporting All Scorecards\n\nGenerating comprehensive scorecard compilation:\n• Individual scorecard pages\n• Summary rankings\n• Comparative analysis\n• Strategic recommendations\n• Executive briefing materials`);
+        }
+
+        function exportExecutiveSummary() {
+            alert(`Generating Executive Summary\n\nCreating high-level overview with:\n• Key findings and insights\n• Top-ranked legislators\n• Strategic opportunities\n• Risk assessments\n• Action priorities`);
+        }
+
+        function exportAnalysisReport() {
+            alert(`Generating Analysis Report\n\nCreating detailed analytical document with:\n• Statistical analysis\n• Trend identification\n• Predictive modeling results\n• Cross-issue correlations\n• Strategic implications`);
+        }
+
+        function exportCustomReport() {
+            alert(`Custom Report Builder\n\nThis would open a configuration interface for:\n• Selecting specific legislators\n• Choosing issues and metrics\n• Customizing format and layout\n• Adding custom analysis\n• Scheduling automated reports`);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friedkin Scorecard - Business Process Flow ERD</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #333;
+            overflow: hidden;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 20px;
+            border-bottom: 3px solid #2a5298;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #1e3c72;
+            font-size: 24px;
+            display: inline-block;
+        }
+
+        .header .controls {
+            float: right;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* Tab Navigation */
+        .tab-container {
+            background: rgba(255, 255, 255, 0.9);
+            border-bottom: 2px solid #2a5298;
+            display: flex;
+            gap: 2px;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.7);
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #1e3c72;
+            transition: all 0.3s ease;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .tab.active {
+            background: #2a5298;
+            color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .tab:hover:not(.active) {
+            background: rgba(42, 82, 152, 0.1);
+        }
+
+        /* Tab Content Areas */
+        .tab-content {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            overflow: auto;
+            padding: 20px;
+            z-index: 1;
+        }
+
+        .tab-content.active {
+            display: block;
+            z-index: 2;
+        }
+
+        /* Table/Scorecard Mockup Styles */
+        .mockup-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .mockup-title {
+            color: #1e3c72;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #2a5298;
+            padding-bottom: 10px;
+        }
+
+        .legislators-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .legislators-table th {
+            background: linear-gradient(135deg, #2a5298, #1e3c72);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .legislators-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .legislators-table tr:hover {
+            background: rgba(42, 82, 152, 0.05);
+        }
+
+        .btn-scorecard, .btn-export {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            margin-right: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-scorecard {
+            background: #2a5298;
+            color: white;
+        }
+
+        .btn-export {
+            background: #ff6b35;
+            color: white;
+        }
+
+        .score-bar {
+            width: 80px;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .score-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #ff6b35, #2a5298);
+            transition: width 0.3s ease;
+        }
+
+        .score-text {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* AI Agent Explanation Styles */
+        .ai-explanation {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .agent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .agent-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 2px solid #2a5298;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .agent-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(42, 82, 152, 0.2);
+        }
+
+        .agent-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .agent-icon {
+            font-size: 32px;
+            margin-right: 15px;
+        }
+
+        .agent-name {
+            color: #1e3c72;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .agent-description {
+            color: #495057;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .agent-tech {
+            background: rgba(42, 82, 152, 0.1);
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 12px;
+            color: #1e3c72;
+        }
+
+        .confidence-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            float: right;
+        }
+
+        /* PDF Export Details */
+        .export-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #ff6b35, #e55100);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .feature-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .feature-description {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #2a5298;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1e3c72;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100vw;
+            height: calc(100vh - 80px);
+            overflow: auto;
+            background: 
+                radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        }
+
+        .canvas {
+            position: relative;
+            width: 4500px;
+            height: 3200px;
+            margin: 20px;
+        }
+
+        /* Step containers */
+        .step-container {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.15);
+            border: 3px dashed rgba(255, 255, 255, 0.6);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            backdrop-filter: blur(2px);
+        }
+
+        .step-label {
+            position: absolute;
+            top: -18px;
+            left: 30px;
+            background: linear-gradient(135deg, #ff6b35, #e55100);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            z-index: 5;
+        }
+
+        /* Entity styles */
+        .entity {
+            position: absolute;
+            background: white;
+            border: 3px solid;
+            border-radius: 12px;
+            min-width: 200px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .entity:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+        }
+
+        .entity.selected {
+            border-color: #ff6b35 !important;
+            box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.4);
+        }
+
+        /* Step-specific entity colors */
+        .step1 { border-color: #e74c3c; background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .step2 { border-color: #f39c12; background: linear-gradient(135deg, #f39c12, #d68910); }
+        .step3 { border-color: #f1c40f; background: linear-gradient(135deg, #f1c40f, #d4ac0d); }
+        .step4 { border-color: #2ecc71; background: linear-gradient(135deg, #2ecc71, #27ae60); }
+        .step5 { border-color: #3498db; background: linear-gradient(135deg, #3498db, #2980b9); }
+        .step6 { border-color: #e67e22; background: linear-gradient(135deg, #e67e22, #d35400); }
+        .step7 { border-color: #9b59b6; background: linear-gradient(135deg, #9b59b6, #8e44ad); }
+        .step8 { border-color: #34495e; background: linear-gradient(135deg, #34495e, #2c3e50); }
+
+        .entity-header {
+            color: white;
+            padding: 12px 16px;
+            border-radius: 9px 9px 0 0;
+            font-weight: bold;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .entity-body {
+            padding: 16px;
+            background: white;
+            border-radius: 0 0 9px 9px;
+        }
+
+        .attribute {
+            padding: 6px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .attribute:last-child {
+            border-bottom: none;
+        }
+
+        .attribute-name {
+            font-weight: 500;
+        }
+
+        .pk::before {
+            content: "🔑";
+            margin-right: 6px;
+        }
+
+        .fk::before {
+            content: "🔗";
+            margin-right: 6px;
+        }
+
+        .pk { color: #e74c3c; font-weight: bold; }
+        .fk { color: #27ae60; font-weight: bold; }
+
+        /* Flow arrows with cardinality indicators */
+        .flow-arrow {
+            position: absolute;
+            z-index: 10;
+        }
+
+        .flow-line {
+            position: absolute;
+            background: linear-gradient(90deg, #ff6b35, #e55100);
+            height: 4px;
+            z-index: 5;
+            border-radius: 2px;
+        }
+
+        .flow-line.one-to-many {
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            height: 5px;
+        }
+
+        .flow-line.many-to-many {
+            background: linear-gradient(90deg, #27ae60, #229954);
+            height: 6px;
+            border-top: 2px dashed rgba(255,255,255,0.7);
+            border-bottom: 2px dashed rgba(255,255,255,0.7);
+        }
+
+        .flow-arrow-head {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 15px solid #e55100;
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+            z-index: 6;
+        }
+
+        .flow-arrow-head.one-to-many {
+            border-left-color: #2980b9;
+        }
+
+        .flow-arrow-head.many-to-many {
+            border-left-color: #229954;
+        }
+
+        .flow-label {
+            position: absolute;
+            background: linear-gradient(135deg, #ff6b35, #e55100);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 7;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .flow-label.one-to-many {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+
+        .flow-label.many-to-many {
+            background: linear-gradient(135deg, #27ae60, #229954);
+        }
+
+        /* Cardinality endpoints */
+        .cardinality-start, .cardinality-end {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            z-index: 8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .cardinality-start.one {
+            background: #e74c3c;
+        }
+
+        .cardinality-start.many {
+            background: #3498db;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            border-radius: 0;
+        }
+
+        .cardinality-end.one {
+            background: #e74c3c;
+        }
+
+        .cardinality-end.many {
+            background: #3498db;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            border-radius: 0;
+        }
+
+        /* Example data boxes */
+        .example-data {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 11px;
+            max-width: 180px;
+            z-index: 8;
+        }
+
+        .example-data h4 {
+            color: #2980b9;
+            margin-bottom: 5px;
+            font-size: 12px;
+        }
+
+        /* Legend enhancements */
+        .legend {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            border: 3px solid #2a5298;
+            font-size: 12px;
+            z-index: 1000;
+            max-width: 400px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        .legend-header {
+            padding: 15px 20px;
+            border-bottom: 2px solid #2a5298;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 9px 9px 0 0;
+        }
+
+        .legend-header:hover {
+            background: linear-gradient(135deg, #e9ecef, #dee2e6);
+        }
+
+        .legend-header h4 {
+            margin: 0;
+            color: #1e3c72;
+            font-size: 14px;
+        }
+
+        .legend-toggle {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2a5298;
+            transition: transform 0.3s ease;
+        }
+
+        .legend-content {
+            padding: 15px 20px;
+            max-height: 500px;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+        }
+
+        .legend-content.collapsed {
+            max-height: 0;
+            padding: 0 20px;
+            opacity: 0;
+        }
+
+        .legend-section {
+            margin-bottom: 15px;
+        }
+
+        .legend-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .legend-section h5 {
+            color: #2a5298;
+            margin-bottom: 8px;
+            font-size: 12px;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 3px;
+        }
+
+        .legend-step {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 20px;
+            border-radius: 4px;
+            margin-right: 10px;
+            border: 2px solid #333;
+        }
+
+        /* Zoom controls */
+        .zoom-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 1000;
+        }
+
+        .zoom-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: none;
+            background: #2a5298;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .zoom-btn:hover {
+            background: #1e3c72;
+            transform: scale(1.1);
+        }
+
+        /* Animation */
+        @keyframes flowPulse {
+            0% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+            100% { opacity: 0.6; transform: scale(1); }
+        }
+
+        .animated {
+            animation: flowPulse 2s ease-in-out infinite;
+        }
+
+        /* Process flow indicators */
+        .process-number {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #ff6b35;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            border: 2px solid white;
+            z-index: 9;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏛️ Friedkin Scorecard - 8-Step Business Process Flow</h1>
+        <div class="controls">
+            <button class="btn btn-primary" onclick="showExamples()">Show Examples</button>
+            <button class="btn btn-primary" onclick="showWeightScenarios()">Weight Scenarios</button>
+            <button class="btn btn-primary" onclick="toggleAnimation()">Toggle Animation</button>
+            <button class="btn btn-primary" onclick="resetView()">Reset View</button>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1>📊 Friedkin Scorecard - Complete System Architecture</h1>
+        <div class="controls">
+            <button class="btn btn-primary" onclick="showExamples()">Show Examples</button>
+            <button class="btn btn-primary" onclick="showWeightScenarios()">Weight Scenarios</button>
+            <button class="btn btn-primary" onclick="toggleAnimation()">Toggle Animation</button>
+            <button class="btn btn-primary" onclick="resetView()">Reset View</button>
+        </div>
+    </div>
+
+    <div class="tab-container">
+        <button class="tab active" onclick="showTab('erd', this)">📊 Business Process ERD</button>
+        <button class="tab" onclick="showTab('mockups', this)">🖥️ Table & Scorecard Mockups</button>
+        <button class="tab" onclick="showTab('ai-agents', this)">🤖 AI Agent Architecture</button>
+        <button class="tab" onclick="showTab('pdf-export', this)">📄 PDF Export System</button>
+        <button class="tab" onclick="showTab('technical', this)">⚙️ Technical Details</button>
+    </div>
+
+    <div class="canvas-container" id="canvasContainer">
+        <!-- ERD Tab Content -->
+        <div class="tab-content active" id="erd-content">
+            <div class="canvas" id="canvas"></div>
+        </div>
+
+        <!-- Table & Scorecard Mockups Tab -->
+        <div class="tab-content" id="mockups-content">
+            <div class="mockup-container">
+                <div class="mockup-title">🏛️ Legislators Table Interface</div>
+                <table class="legislators-table">
+                    <thead>
+                        <tr>
+                            <th>Actions</th>
+                            <th>Name</th>
+                            <th>Party</th>
+                            <th>State</th>
+                            <th>Chamber/District</th>
+                            <th>Overall Score</th>
+                            <th>Sector Scores</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <button class="btn-scorecard">📊 Scorecard</button>
+                                <button class="btn-export">📄 Export PDF</button>
+                            </td>
+                            <td><strong>Marco Rubio</strong></td>
+                            <td>R</td>
+                            <td>FL</td>
+                            <td>Senator</td>
+                            <td>
+                                <div class="score-bar">
+                                    <div class="score-fill" style="width: 87%"></div>
+                                    <div class="score-text">87/100</div>
+                                </div>
+                            </td>
+                            <td>🚗 Auto: 92 | 🏨 Hospitality: 85 | ⚽ Sports: 89</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <button class="btn-scorecard">📊 Scorecard</button>
+                                <button class="btn-export">📄 Export PDF</button>
+                            </td>
+                            <td><strong>Alexandria Ocasio-Cortez</strong></td>
+                            <td>D</td>
+                            <td>NY</td>
+                            <td>NY-14</td>
+                            <td>
+                                <div class="score-bar">
+                                    <div class="score-fill" style="width: 34%"></div>
+                                    <div class="score-text">34/100</div>
+                                </div>
+                            </td>
+                            <td>🚗 Auto: 28 | 🏨 Hospitality: 41 | ⚽ Sports: 33</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <button class="btn-scorecard">📊 Scorecard</button>
+                                <button class="btn-export">📄 Export PDF</button>
+                            </td>
+                            <td><strong>Ted Cruz</strong></td>
+                            <td>R</td>
+                            <td>TX</td>
+                            <td>Senator</td>
+                            <td>
+                                <div class="score-bar">
+                                    <div class="score-fill" style="width: 91%"></div>
+                                    <div class="score-text">91/100</div>
+                                </div>
+                            </td>
+                            <td>🚗 Auto: 95 | 🏨 Hospitality: 88 | ⚽ Sports: 90</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mockup-container">
+                <div class="mockup-title">📊 Individual Scorecard Detail View</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                    <div>
+                        <h3 style="color: #1e3c72; margin-bottom: 15px;">📋 Legislator Profile</h3>
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+                            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                <div style="width: 80px; height: 80px; background: #2a5298; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; margin-right: 20px;">MR</div>
+                                <div>
+                                    <h4 style="color: #1e3c72; font-size: 20px;">Senator Marco Rubio</h4>
+                                    <p style="color: #6c757d;">Republican - Florida</p>
+                                    <p style="color: #6c757d;">Senate Committee: Foreign Relations</p>
+                                </div>
+                            </div>
+                            <div style="background: white; padding: 15px; border-radius: 6px; border-left: 4px solid #2a5298;">
+                                <strong>Overall Friedkin Score: 87/100</strong><br>
+                                <small style="color: #6c757d;">Based on 156 votes analyzed | Last updated: Aug 6, 2025</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 style="color: #1e3c72; margin-bottom: 15px;">📈 Sector Performance</h3>
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+                            <div style="margin-bottom: 15px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                    <span>🚗 Automotive (35% weight)</span>
+                                    <strong>92/100</strong>
+                                </div>
+                                <div style="width: 100%; height: 8px; background: #e0e0e0; border-radius: 4px;">
+                                    <div style="width: 92%; height: 100%; background: linear-gradient(90deg, #28a745, #20c997); border-radius: 4px;"></div>
+                                </div>
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                    <span>🏨 Hospitality (25% weight)</span>
+                                    <strong>85/100</strong>
+                                </div>
+                                <div style="width: 100%; height: 8px; background: #e0e0e0; border-radius: 4px;">
+                                    <div style="width: 85%; height: 100%; background: linear-gradient(90deg, #ff6b35, #e55100); border-radius: 4px;"></div>
+                                </div>
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                    <span>⚽ Sports (20% weight)</span>
+                                    <strong>89/100</strong>
+                                </div>
+                                <div style="width: 100%; height: 8px; background: #e0e0e0; border-radius: 4px;">
+                                    <div style="width: 89%; height: 100%; background: linear-gradient(90deg, #2a5298, #1e3c72); border-radius: 4px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Agents Tab -->
+        <div class="tab-content" id="ai-agents-content">
+            <div class="ai-explanation">
+                <div class="mockup-title">🤖 AI Agent Architecture Overview</div>
+                <p style="color: #495057; font-size: 16px; line-height: 1.6; margin-bottom: 25px;">
+                    The Friedkin Scorecard system leverages a sophisticated multi-modal AI architecture with 12 specialized agents working in coordination to provide comprehensive political intelligence. Each agent operates with specific responsibilities and confidence levels, creating a robust analysis pipeline.
+                </p>
+                
+                <div class="agent-grid">
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">📥</div>
+                            <div>
+                                <div class="agent-name">Legislative Data Acquisition Agent</div>
+                                <div class="confidence-badge">94% Confidence</div>
+                            </div>
+                        </div>
+                        <div class="agent-description">
+                            Real-time harvesting of congressional data including bill texts, roll call votes, committee transcripts, and legislative calendars. Provides the foundational data layer for all AI analysis.
+                        </div>
+                        <div class="agent-tech">
+                            <strong>Technologies:</strong> Congress.gov API, ProPublica Congress API, GovTrack.us API, XML/PDF processors, Data validators
+                        </div>
+                    </div>
+
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">👁️</div>
+                            <div>
+                                <div class="agent-name">Computer Vision Intelligence Agent</div>
+                                <div class="confidence-badge">88% Confidence</div>
+                            </div>
+                        </div>
+                        <div class="agent-description">
+                            Automated photo sourcing, facial recognition, event attendance analysis, and visual sentiment analysis from public appearances. Enhances legislator profiles with visual intelligence.
+                        </div>
+                        <div class="agent-tech">
+                            <strong>Technologies:</strong> YOLOv8, ResNet-50, OpenCV, Tesseract OCR, facial recognition APIs
+                        </div>
+                    </div>
+
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">💬</div>
+                            <div>
+                                <div class="agent-name">NLP Sentiment Intelligence Agent</div>
+                                <div class="confidence-badge">92% Confidence</div>
+                            </div>
+                        </div>
+                        <div class="agent-description">
+                            Advanced social media sentiment analysis, speech transcription, tone analysis, and political rhetoric pattern recognition across multiple platforms and communication channels.
+                        </div>
+                        <div class="agent-tech">
+                            <strong>Technologies:</strong> BERT-Large, RoBERTa, VADER, TextBlob, Custom Political NLP models
+                        </div>
+                    </div>
+
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">📊</div>
+                            <div>
+                                <div class="agent-name">Legislative Analyzer Agent</div>
+                                <div class="confidence-badge">89% Confidence</div>
+                            </div>
+                        </div>
+                        <div class="agent-description">
+                            Deep congressional bill analysis, roll call vote processing, political position extraction, and regulatory impact assessment. Core scoring engine for legislative alignment.
+                        </div>
+                        <div class="agent-tech">
+                            <strong>Technologies:</strong> Claude-3.5-Sonnet, Gemini-1.5-Pro, Legal BERT, Political Analysis Models
+                        </div>
+                    </div>
+
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">🧠</div>
+                            <div>
+                                <div class="agent-name">ML Prediction Intelligence Agent</div>
+                                <div class="confidence-badge">86% Confidence</div>
+                            </div>
+                        </div>
+                        <div class="agent-description">
+                            Predictive modeling for voting behavior, pattern recognition in legislative decisions, risk assessment, and multi-factor decision modeling for strategic planning.
+                        </div>
+                        <div class="agent-tech">
+                            <strong>Technologies:</strong> XGBoost, Random Forest, Neural Networks, SVM, Ensemble Methods
+                        </div>
+                    </div>
+
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">🕸️</div>
+                            <div>
+                                <div class="agent-name">Network Analysis Intelligence Agent</div>
+                                <div class="confidence-badge">84% Confidence</div>
+                            </div>
+                        </div>
+                        <div class="agent-description">
+                            Relationship mapping algorithms, influence network analysis, coalition pattern detection, and power structure visualization for strategic relationship intelligence.
+                        </div>
+                        <div class="agent-tech">
+                            <strong>Technologies:</strong> NetworkX, Graph Neural Networks, Community Detection, Centrality Algorithms
+                        </div>
+                    </div>
+
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">📰</div>
+                            <div>
+                                <div class="agent-name">News Intelligence Agent</div>
+                                <div class="confidence-badge">90% Confidence</div>
+                            </div>
+                        </div>
+                        <div class="agent-description">
+                            Real-time media monitoring, news impact analysis on legislative behavior, coverage correlation with voting patterns, and crisis/opportunity identification.
+                        </div>
+                        <div class="agent-tech">
+                            <strong>Technologies:</strong> News APIs, RSS Aggregators, Sentiment Analysis, Topic Modeling, Media Monitoring
+                        </div>
+                    </div>
+
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">🔍</div>
+                            <div>
+                                <div class="agent-name">Semantic Enhancement Agent</div>
+                                <div class="confidence-badge">94% Confidence</div>
+                            </div>
+                        </div>
+                        <div class="agent-description">
+                            Keyword expansion, semantic similarity analysis, context-aware term generation, and cross-modal data correlation for enhanced intelligence synthesis.
+                        </div>
+                        <div class="agent-tech">
+                            <strong>Technologies:</strong> GPT-4-Turbo, Sentence-BERT, Word2Vec, CLIP, semantic embeddings
+                        </div>
+                    </div>
+
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">✅</div>
+                            <div>
+                                <div class="agent-name">Multi-Modal Validation Agent</div>
+                                <div class="confidence-badge">91% Confidence</div>
+                            </div>
+                        </div>
+                        <div class="agent-description">
+                            Cross-modal score verification, intelligence source validation, confidence interval calculation, anomaly detection, and multi-source truth reconciliation.
+                        </div>
+                        <div class="agent-tech">
+                            <strong>Technologies:</strong> Ensemble Methods, Cross-Validation, Anomaly Detection, Truth Reconciliation
+                        </div>
+                    </div>
+
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">🎲</div>
+                            <div>
+                                <div class="agent-name">Strategic AI Recommendation Agent</div>
+                                <div class="confidence-badge">87% Confidence</div>
+                            </div>
+                        </div>
+                        <div class="agent-description">
+                            Actionable insight generation, strategic recommendation synthesis, ROI prediction for lobbying actions, and optimal timing suggestions with multi-scenario planning.
+                        </div>
+                        <div class="agent-tech">
+                            <strong>Technologies:</strong> Strategic Decision Models, Game Theory AI, Optimization Algorithms
+                        </div>
+                    </div>
+
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">📄</div>
+                            <div>
+                                <div class="agent-name">Document Export & PDF Generation Agent</div>
+                                <div class="confidence-badge">93% Confidence</div>
+                            </div>
+                        </div>
+                        <div class="agent-description">
+                            Professional PDF generation, multi-format exports, custom template design, automated chart embedding, and secure document watermarking with access control.
+                        </div>
+                        <div class="agent-tech">
+                            <strong>Technologies:</strong> ReportLab PDF, WeasyPrint, Puppeteer, Chart.js Export, Template Engines
+                        </div>
+                    </div>
+
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">🎯</div>
+                            <div>
+                                <div class="agent-name">Strategic AI Orchestration Agent</div>
+                                <div class="confidence-badge">95% Confidence</div>
+                            </div>
+                        </div>
+                        <div class="agent-description">
+                            Master coordinator managing multi-modal AI workflow, action prioritization, outcome prediction, and cross-platform intelligence synthesis with strategic oversight.
+                        </div>
+                        <div class="agent-tech">
+                            <strong>Technologies:</strong> GPT-4-Turbo, Claude-3.5-Sonnet, Strategic Decision Trees, Orchestration APIs
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PDF Export Tab -->
+        <div class="tab-content" id="pdf-export-content">
+            <div class="mockup-container">
+                <div class="mockup-title">📄 Professional PDF Export System</div>
+                <p style="color: #495057; font-size: 16px; line-height: 1.6; margin-bottom: 25px;">
+                    Comprehensive document generation system providing multi-format exports with professional templates, custom branding, and secure access controls for strategic legislative intelligence reporting.
+                </p>
+                
+                <div class="export-features">
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <div class="feature-title">Executive Summary PDFs</div>
+                        <div class="feature-description">High-level overview reports with key metrics, trend analysis, and strategic recommendations for executive stakeholders</div>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">📈</div>
+                        <div class="feature-title">Detailed Scorecard Excel</div>
+                        <div class="feature-description">Comprehensive data exports with sortable tables, filtering capabilities, and raw data for further analysis</div>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">🎨</div>
+                        <div class="feature-title">PowerPoint Presentations</div>
+                        <div class="feature-description">Professional slide decks with charts, visualizations, and talking points for stakeholder meetings</div>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">🔒</div>
+                        <div class="feature-title">Secure Watermarking</div>
+                        <div class="feature-description">Document security with watermarks, access controls, sharing permissions, and confidentiality protection</div>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">🎯</div>
+                        <div class="feature-title">Custom Templates</div>
+                        <div class="feature-description">Friedkin-branded templates with custom layouts, color schemes, and format options for different audiences</div>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">📅</div>
+                        <div class="feature-title">Automated Scheduling</div>
+                        <div class="feature-description">Scheduled report generation with automatic distribution to stakeholders and real-time updates</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technical Details Tab -->
+        <div class="tab-content" id="technical-content">
+            <div class="ai-explanation">
+                <div class="mockup-title">⚙️ Technical Architecture & Implementation</div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+                    <div style="background: #f8f9fa; padding: 25px; border-radius: 12px; border-left: 5px solid #2a5298;">
+                        <h3 style="color: #1e3c72; margin-bottom: 15px;">🛠️ Backend Architecture</h3>
+                        <ul style="color: #495057; line-height: 1.8;">
+                            <li><strong>Framework:</strong> Python FastAPI with async support</li>
+                            <li><strong>Database:</strong> PostgreSQL with JSONB for flexible data</li>
+                            <li><strong>AI Integration:</strong> Multi-modal model orchestration</li>
+                            <li><strong>APIs:</strong> RESTful with OpenAPI documentation</li>
+                            <li><strong>Authentication:</strong> JWT-based with role management</li>
+                            <li><strong>Data Validation:</strong> Pydantic models throughout</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="background: #f8f9fa; padding: 25px; border-radius: 12px; border-left: 5px solid #ff6b35;">
+                        <h3 style="color: #1e3c72; margin-bottom: 15px;">🎨 Frontend Architecture</h3>
+                        <ul style="color: #495057; line-height: 1.8;">
+                            <li><strong>Framework:</strong> React 18 with TypeScript</li>
+                            <li><strong>Styling:</strong> Tailwind CSS with custom components</li>
+                            <li><strong>State Management:</strong> Zustand for global state</li>
+                            <li><strong>Data Fetching:</strong> React Query for API management</li>
+                            <li><strong>Charts:</strong> Chart.js and D3.js for visualizations</li>
+                            <li><strong>Export:</strong> Client-side PDF generation</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div style="background: #f8f9fa; padding: 25px; border-radius: 12px; margin-bottom: 25px;">
+                    <h3 style="color: #1e3c72; margin-bottom: 20px;">🔗 Data Flow Architecture</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                        <div style="text-align: center; padding: 15px; background: white; border-radius: 8px; border: 2px solid #2a5298;">
+                            <div style="font-size: 24px; margin-bottom: 8px;">📥</div>
+                            <strong>Data Acquisition</strong><br>
+                            <small>Congress.gov API<br>Real-time harvesting</small>
+                        </div>
+                        <div style="text-align: center; padding: 15px; background: white; border-radius: 8px; border: 2px solid #8b5cf6;">
+                            <div style="font-size: 24px; margin-bottom: 8px;">🧠</div>
+                            <strong>AI Processing</strong><br>
+                            <small>Multi-modal analysis<br>12 specialized agents</small>
+                        </div>
+                        <div style="text-align: center; padding: 15px; background: white; border-radius: 8px; border: 2px solid #38a169;">
+                            <div style="font-size: 24px; margin-bottom: 8px;">✅</div>
+                            <strong>Validation</strong><br>
+                            <small>Cross-modal verification<br>Quality assurance</small>
+                        </div>
+                        <div style="text-align: center; padding: 15px; background: white; border-radius: 8px; border: 2px solid #dc2626;">
+                            <div style="font-size: 24px; margin-bottom: 8px;">🎯</div>
+                            <strong>Strategic Output</strong><br>
+                            <small>Recommendations<br>ROI optimization</small>
+                        </div>
+                        <div style="text-align: center; padding: 15px; background: white; border-radius: 8px; border: 2px solid #7c3aed;">
+                            <div style="font-size: 24px; margin-bottom: 8px;">📄</div>
+                            <strong>Export & Delivery</strong><br>
+                            <small>PDF generation<br>Multi-format reports</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: #f8f9fa; padding: 25px; border-radius: 12px;">
+                    <h3 style="color: #1e3c72; margin-bottom: 20px;">📊 Database Schema Overview</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                        <div style="background: white; padding: 20px; border-radius: 8px; border-top: 4px solid #2a5298;">
+                            <h4 style="color: #1e3c72; margin-bottom: 10px;">Core Entities</h4>
+                            <ul style="color: #495057; font-size: 14px; line-height: 1.6;">
+                                <li>Business Sectors</li>
+                                <li>Specific Interests</li>
+                                <li>Issues & Keywords</li>
+                                <li>Interest Weights</li>
+                            </ul>
+                        </div>
+                        <div style="background: white; padding: 20px; border-radius: 8px; border-top: 4px solid #ff6b35;">
+                            <h4 style="color: #1e3c72; margin-bottom: 10px;">Processing Layer</h4>
+                            <ul style="color: #495057; font-size: 14px; line-height: 1.6;">
+                                <li>Score Calculation Engine</li>
+                                <li>AI Enhancement Fields</li>
+                                <li>Multi-modal Validation</li>
+                                <li>Confidence Metrics</li>
+                            </ul>
+                        </div>
+                        <div style="background: white; padding: 20px; border-radius: 8px; border-top: 4px solid #28a745;">
+                            <h4 style="color: #1e3c72; margin-bottom: 10px;">Output Systems</h4>
+                            <ul style="color: #495057; font-size: 14px; line-height: 1.6;">
+                                <li>Legislators Table</li>
+                                <li>Scorecards</li>
+                                <li>PDF Export System</li>
+                                <li>Access Controls</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="zoom-controls">
+        <button class="zoom-btn" onclick="zoomIn()">+</button>
+        <button class="zoom-btn" onclick="zoomOut()">−</button>
+    </div>
+
+    <div class="legend" id="legend">
+        <div class="legend-header" onclick="toggleLegend()">
+            <h4>🔄 8-Step Business Process Flow</h4>
+            <span class="legend-toggle" id="legendToggle">−</span>
+        </div>
+        <div class="legend-content" id="legendContent">
+            <div class="legend-section">
+                <h5>🔧 Admin Configuration (Steps 1-5)</h5>
+                <div class="legend-step">
+                    <div class="legend-color step1"></div>
+                    <span><strong>1. Business Sectors</strong> - Automotive, Hospitality, Sports</span>
+                </div>
+                <div class="legend-step">
+                    <div class="legend-color step2"></div>
+                    <span><strong>2. Specific Interests</strong> - Toyota Dealerships, AS Roma Ops</span>
+                </div>
+                <div class="legend-step">
+                    <div class="legend-color step3"></div>
+                    <span><strong>3. Issues</strong> - EV Compliance, Dealer Laws</span>
+                </div>
+                <div class="legend-step">
+                    <div class="legend-color step4"></div>
+                    <span><strong>4. AI Keywords</strong> - AI agents generate and refine search terms</span>
+                </div>
+                <div class="legend-step">
+                    <div class="legend-color step5"></div>
+                    <span><strong>5. Weighted Levels</strong> - Importance when multiple interests</span>
+                </div>
+            </div>
+            <div class="legend-section">
+                <h5>⚙️ Calculation Engine (Step 6)</h5>
+                <div class="legend-step">
+                    <div class="legend-color step6"></div>
+                    <span><strong>6. Score Calculation</strong> - Processes votes and legislative data</span>
+                </div>
+            </div>
+            <div class="legend-section">
+                <h5>👥 User Interface (Steps 7-8)</h5>
+                <div class="legend-step">
+                    <div class="legend-color step7"></div>
+                    <span><strong>7. Legislators</strong> - Individual legislator records</span>
+                </div>
+                <div class="legend-step">
+                    <div class="legend-color step8"></div>
+                    <span><strong>8. Scorecards</strong> - Final Friedkin alignment scores</span>
+                </div>
+                <div class="legend-item">
+                    <span><strong>9. PDF Export System</strong> - Professional document generation</span>
+                </div>
+            </div>
+            <div class="legend-section">
+                <h5>🔗 Relationship Types</h5>
+                <div class="legend-step">
+                    <div class="legend-color" style="background: linear-gradient(90deg, #3498db, #2980b9); height: 5px;"></div>
+                    <span><strong>1:M</strong> - One-to-Many (Blue lines)</span>
+                </div>
+                <div class="legend-step">
+                    <div class="legend-color" style="background: linear-gradient(90deg, #27ae60, #229954); height: 6px; border-top: 2px dashed white; border-bottom: 2px dashed white;"></div>
+                    <span><strong>M:M</strong> - Many-to-Many (Green dashed)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const businessProcessSteps = {
+            // STEP 1: Topic/Business Sector (Admin - Top Row)
+            business_sectors: {
+                name: 'BUSINESS_SECTORS',
+                step: 1,
+                position: { x: 150, y: 150 },
+                attributes: [
+                    { name: 'sector_id', type: 'SERIAL', isPK: true },
+                    { name: 'sector_name', type: 'VARCHAR(100)' },
+                    { name: 'description', type: 'TEXT' },
+                    { name: 'friedkin_ownership', type: 'BOOLEAN' },
+                    { name: 'revenue_impact', type: 'BIGINT' },
+                    { name: 'strategic_priority', type: 'VARCHAR(20)' }
+                ],
+                examples: ['Automotive', 'Hospitality', 'Sports', 'Transportation', 'Real Estate', 'Financial Services']
+            },
+
+            // STEP 2: Subtopic/Specific Interest (Admin - Top Row)
+            specific_interests: {
+                name: 'SPECIFIC_INTERESTS',
+                step: 2,
+                position: { x: 650, y: 150 },
+                attributes: [
+                    { name: 'interest_id', type: 'SERIAL', isPK: true },
+                    { name: 'sector_id', type: 'INTEGER', isFK: true },
+                    { name: 'interest_name', type: 'VARCHAR(255)' },
+                    { name: 'description', type: 'TEXT' },
+                    { name: 'business_impact', type: 'VARCHAR(50)' },
+                    { name: 'regulatory_area', type: 'VARCHAR(100)' }
+                ],
+                examples: ['Toyota Dealership Network', 'Auberge Resort Properties', 'AS Roma Operations', 'Gulf States Distribution', 'Financial Investment Portfolio']
+            },
+
+            // STEP 3: Issue (Admin - Top Row)
+            issues: {
+                name: 'ISSUES',
+                step: 3,
+                position: { x: 1150, y: 150 },
+                attributes: [
+                    { name: 'issue_id', type: 'SERIAL', isPK: true },
+                    { name: 'interest_id', type: 'INTEGER', isFK: true },
+                    { name: 'issue_title', type: 'VARCHAR(500)' },
+                    { name: 'issue_description', type: 'TEXT' },
+                    { name: 'current_status', type: 'VARCHAR(100)' },
+                    { name: 'urgency_level', type: 'VARCHAR(20)' },
+                    { name: 'friedkin_position', type: 'VARCHAR(50)' }
+                ],
+                examples: ['EV Mandate Compliance', 'Dealer Franchise Laws', 'H1-B Visa Regulations', 'FFP Financial Rules', 'Tourism Tax Policy']
+            },
+
+            // STEP 4: Keywords (Admin - Second Row) - AI Enhanced
+            issue_keywords: {
+                name: 'ISSUE_KEYWORDS',
+                step: 4,
+                position: { x: 350, y: 550 },
+                attributes: [
+                    { name: 'keyword_id', type: 'SERIAL', isPK: true },
+                    { name: 'issue_id', type: 'INTEGER', isFK: true },
+                    { name: 'keyword_text', type: 'VARCHAR(255)' },
+                    { name: 'keyword_type', type: 'VARCHAR(50)', description: 'manual, ai_generated, ai_refined' },
+                    { name: 'relevance_score', type: 'DECIMAL(3,2)' },
+                    { name: 'search_frequency', type: 'INTEGER' },
+                    { name: 'ai_agent_id', type: 'VARCHAR(100)', description: 'Which AI agent created/refined' },
+                    { name: 'confidence_score', type: 'DECIMAL(3,2)', description: 'AI confidence in keyword relevance' },
+                    { name: 'source_documents', type: 'JSONB', description: 'Bills/documents that generated keyword' },
+                    { name: 'semantic_variants', type: 'JSONB', description: 'AI-found related terms and synonyms' },
+                    { name: 'last_ai_update', type: 'TIMESTAMP', description: 'When AI last refined this keyword' }
+                ],
+                examples: ['AI: "electric vehicle mandate" (95% conf)', 'AI: "EV charging infrastructure" (88% conf)', 'Manual: "dealer franchise protection"', 'AI-Refined: "zero emission vehicle" (92% conf)']
+            },
+
+            // STEP 5: Weighted Level (Admin - Second Row)
+            interest_weights: {
+                name: 'INTEREST_WEIGHTS',
+                step: 5,
+                position: { x: 950, y: 550 },
+                attributes: [
+                    { name: 'weight_id', type: 'SERIAL', isPK: true },
+                    { name: 'issue_id', type: 'INTEGER', isFK: true },
+                    { name: 'sector_id', type: 'INTEGER', isFK: true },
+                    { name: 'base_weight_percentage', type: 'DECIMAL(5,2)' },
+                    { name: 'calculated_weight', type: 'DECIMAL(5,2)' },
+                    { name: 'is_active_selection', type: 'BOOLEAN' },
+                    { name: 'priority_rank', type: 'INTEGER' },
+                    { name: 'business_justification', type: 'TEXT' }
+                ],
+                examples: ['Global: Auto 35%, Trans 25%', 'Selected: Auto 58%, Trans 42%', 'Single: Auto 100%']
+            },
+
+            // STEP 6: Score Calculation Engine (Middle - Transitional) - AI Enhanced
+            score_calculation: {
+                name: 'SCORE_CALCULATION_ENGINE',
+                step: 6,
+                position: { x: 550, y: 1050 },
+                attributes: [
+                    { name: 'calculation_id', type: 'SERIAL', isPK: true },
+                    { name: 'legislator_id', type: 'INTEGER', isFK: true },
+                    { name: 'bill_id', type: 'INTEGER', isFK: true },
+                    { name: 'vote_value', type: 'VARCHAR(20)' },
+                    { name: 'friedkin_position', type: 'VARCHAR(20)' },
+                    { name: 'alignment_score', type: 'DECIMAL(5,2)' },
+                    { name: 'sector_weight', type: 'DECIMAL(5,2)' },
+                    { name: 'importance_multiplier', type: 'DECIMAL(3,2)' },
+                    { name: 'roll_call_vote_id', type: 'VARCHAR(50)' },
+                    { name: 'calculation_date', type: 'TIMESTAMP' },
+                    { name: 'ai_keyword_matches', type: 'JSONB', description: 'AI keywords that matched this bill' },
+                    { name: 'semantic_relevance_score', type: 'DECIMAL(3,2)', description: 'AI confidence in bill relevance' },
+                    { name: 'ai_agent_analysis', type: 'JSONB', description: 'AI reasoning and context analysis' },
+                    { name: 'keyword_confidence_boost', type: 'DECIMAL(3,2)', description: 'Score boost from high-confidence AI keywords' }
+                ],
+                examples: ['AI-Enhanced Roll Call Analysis', 'Semantic Bill Matching', 'Confidence-Weighted Scoring', 'Multi-Agent Validation']
+            },
+
+            // STEP 7: Legislators Table (Bottom - User Side)
+            legislators: {
+                name: 'LEGISLATORS',
+                step: 7,
+                position: { x: 350, y: 1550 },
+                attributes: [
+                    { name: 'legislator_id', type: 'SERIAL', isPK: true },
+                    { name: 'scorecard_button', type: 'UI_LINK', description: 'Navigate to detailed scorecard' },
+                    { name: 'pdf_export_button', type: 'UI_LINK', description: 'Export individual scorecard to PDF' },
+                    { name: 'first_name', type: 'VARCHAR(100)' },
+                    { name: 'last_name', type: 'VARCHAR(100)' },
+                    { name: 'party', type: 'VARCHAR(10)' },
+                    { name: 'state', type: 'VARCHAR(2)' },
+                    { name: 'chamber_district', type: 'VARCHAR(50)', description: 'House District or Senate' },
+                    { name: 'overall_friedkin_score', type: 'DECIMAL(5,2)' },
+                    { name: 'sector_scores', type: 'JSONB', description: 'Auto, Hospitality, Sports, Transportation scores' }
+                ],
+                examples: ['Sen. Smith (R-TX): 87/100', 'Rep. Doe-CA15 (D-CA): 72/100', 'Sen. Johnson (R-FL): 91/100']
+            },
+
+            // STEP 8: Scorecard (Bottom - User Side)
+            scorecards: {
+                name: 'SCORECARDS',
+                step: 8,
+                position: { x: 950, y: 1550 },
+                attributes: [
+                    { name: 'scorecard_id', type: 'SERIAL', isPK: true },
+                    { name: 'legislator_id', type: 'INTEGER', isFK: true },
+                    { name: 'scoring_period', type: 'VARCHAR(50)' },
+                    { name: 'overall_friedkin_score', type: 'DECIMAL(5,2)' },
+                    { name: 'automotive_score', type: 'DECIMAL(5,2)' },
+                    { name: 'hospitality_score', type: 'DECIMAL(5,2)' },
+                    { name: 'sports_score', type: 'DECIMAL(5,2)' },
+                    { name: 'weighted_total', type: 'DECIMAL(5,2)' },
+                    { name: 'calculated_date', type: 'TIMESTAMP' },
+                    { name: 'export_formats', type: 'JSONB', description: 'Available PDF, Excel, PowerPoint export options' },
+                    { name: 'pdf_template_id', type: 'VARCHAR(50)', description: 'Professional template for PDF generation' },
+                    { name: 'export_metadata', type: 'JSONB', description: 'Chart data, visual analytics, branding info' }
+                ],
+                examples: ['Sen. Smith: 87/100', 'Rep. Doe: 72/100', 'Sen. Johnson: 91/100']
+            },
+
+            // PDF Export System
+            pdf_exports: {
+                name: 'PDF_EXPORT_SYSTEM',
+                step: 9,
+                position: { x: 1450, y: 1550 },
+                attributes: [
+                    { name: 'export_id', type: 'SERIAL', isPK: true },
+                    { name: 'scorecard_id', type: 'INTEGER', isFK: true },
+                    { name: 'legislator_id', type: 'INTEGER', isFK: true },
+                    { name: 'export_type', type: 'VARCHAR(20)', description: 'PDF, Excel, PowerPoint, Summary' },
+                    { name: 'template_name', type: 'VARCHAR(100)', description: 'Executive, Detailed, Comparison, Trend' },
+                    { name: 'file_path', type: 'TEXT', description: 'Generated document location' },
+                    { name: 'export_date', type: 'TIMESTAMP' },
+                    { name: 'custom_filters', type: 'JSONB', description: 'Date range, sectors, comparison groups' },
+                    { name: 'branding_profile', type: 'VARCHAR(50)', description: 'Friedkin, client-specific branding' },
+                    { name: 'access_permissions', type: 'JSONB', description: 'Security, watermarks, sharing settings' }
+                ],
+                examples: ['Executive Summary PDF', 'Detailed Scorecard Excel', 'Trend Analysis PowerPoint']
+            }
+        };
+
+        const processFlow = [
+            { from: 'business_sectors', to: 'specific_interests', label: 'defines', cardinality: '1:M', description: 'One sector has many interests' },
+            { from: 'specific_interests', to: 'issues', label: 'generates', cardinality: '1:M', description: 'One interest generates many issues' },
+            { from: 'issues', to: 'issue_keywords', label: 'tagged with', cardinality: '1:M', description: 'One issue has many keywords' },
+            { from: 'issues', to: 'interest_weights', label: 'assigned', cardinality: 'M:M', description: 'Many issues can have many weight assignments' },
+            { from: 'business_sectors', to: 'interest_weights', label: 'weights', cardinality: '1:M', description: 'One sector has many weight assignments' },
+            { from: 'interest_weights', to: 'score_calculation', label: 'feeds into', cardinality: '1:M', description: 'Weights feed into score calculation' },
+            { from: 'issue_keywords', to: 'score_calculation', label: 'identifies', cardinality: 'M:M', description: 'Keywords help identify relevant votes' },
+            { from: 'score_calculation', to: 'legislators', label: 'evaluates', cardinality: 'M:1', description: 'Many calculations evaluate one legislator' },
+            { from: 'score_calculation', to: 'scorecards', label: 'generates', cardinality: 'M:1', description: 'Many calculations generate one scorecard' },
+            { from: 'legislators', to: 'scorecards', label: 'receives', cardinality: '1:M', description: 'One legislator has many scorecards over time' },
+            
+            // PDF Export Flow
+            { from: 'scorecards', to: 'pdf_exports', label: 'generates', cardinality: '1:M', description: 'One scorecard can generate multiple PDF formats' },
+            { from: 'legislators', to: 'pdf_exports', label: 'exports', cardinality: '1:M', description: 'One legislator can have multiple PDF reports' }
+        ];
+
+        let currentZoom = 1;
+        let animationEnabled = false;
+        let examplesVisible = false;
+        let currentWeightScenario = 'global';
+
+        const weightScenarios = {
+            global: {
+                name: 'Global Portfolio',
+                description: 'All Friedkin business interests',
+                weights: { automotive: 35, transportation: 25, hospitality: 20, sports: 15, other: 5 }
+            },
+            automotive_focus: {
+                name: 'Automotive + Transportation',
+                description: 'Focus on mobility sector',
+                weights: { automotive: 58, transportation: 42, hospitality: 0, sports: 0, other: 0 }
+            },
+            hospitality_focus: {
+                name: 'Hospitality + Sports',
+                description: 'Focus on experience sector',
+                weights: { automotive: 0, transportation: 0, hospitality: 57, sports: 43, other: 0 }
+            },
+            automotive_only: {
+                name: 'Automotive Only',
+                description: 'Pure automotive analysis',
+                weights: { automotive: 100, transportation: 0, hospitality: 0, sports: 0, other: 0 }
+            },
+            custom: {
+                name: 'Custom Weighting',
+                description: 'User-defined ratios',
+                weights: { automotive: 50, transportation: 30, hospitality: 15, sports: 5, other: 0 }
+            }
+        };
+
+        function initBusinessProcess() {
+            const canvas = document.getElementById('canvas');
+            
+            // Create step containers
+            createStepContainers();
+            
+            // Create entities
+            Object.keys(businessProcessSteps).forEach(stepKey => {
+                createStepEntity(stepKey, businessProcessSteps[stepKey]);
+            });
+
+            // Draw flow connections
+            setTimeout(() => {
+                drawProcessFlow();
+            }, 100);
+        }
+
+        function createStepContainers() {
+            const canvas = document.getElementById('canvas');
+            
+            const stepContainers = [
+                // Admin Configuration Section (Top)
+                { step: 'admin', x: 100, y: 80, width: 1400, height: 360, label: '🔧 ADMIN CONFIGURATION - Steps 1-3', color: '#e74c3c' },
+                { step: 'admin2', x: 300, y: 480, width: 1000, height: 360, label: '🔧 ADMIN SETUP - Steps 4-5', color: '#f39c12' },
+                
+                // Calculation Engine Section (Middle)
+                { step: 'calc', x: 450, y: 980, width: 600, height: 360, label: '⚙️ CALCULATION ENGINE - Step 6', color: '#e67e22' },
+                
+                // User Interface Section (Bottom)
+                { step: 'user', x: 300, y: 1480, width: 1000, height: 360, label: '👥 USER INTERFACE - Steps 7-8', color: '#9b59b6' }
+            ];
+
+            stepContainers.forEach(container => {
+                const containerDiv = document.createElement('div');
+                containerDiv.className = 'step-container';
+                containerDiv.style.left = container.x + 'px';
+                containerDiv.style.top = container.y + 'px';
+                containerDiv.style.width = container.width + 'px';
+                containerDiv.style.height = container.height + 'px';
+                containerDiv.style.borderColor = container.color;
+
+                const label = document.createElement('div');
+                label.className = 'step-label';
+                label.style.background = `linear-gradient(135deg, ${container.color}, ${container.color}dd)`;
+                label.textContent = container.label;
+                
+                containerDiv.appendChild(label);
+                canvas.appendChild(containerDiv);
+            });
+        }
+
+        function createStepEntity(stepKey, step) {
+            const canvas = document.getElementById('canvas');
+            const entityDiv = document.createElement('div');
+            entityDiv.className = `entity step${step.step}`;
+            entityDiv.id = stepKey;
+            entityDiv.style.left = step.position.x + 'px';
+            entityDiv.style.top = step.position.y + 'px';
+
+            // Process number
+            const processNumber = document.createElement('div');
+            processNumber.className = 'process-number';
+            processNumber.textContent = step.step;
+
+            // Entity header
+            const header = document.createElement('div');
+            header.className = 'entity-header';
+            header.innerHTML = `${step.name}`;
+
+            // Entity body with attributes
+            const body = document.createElement('div');
+            body.className = 'entity-body';
+
+            step.attributes.forEach(attr => {
+                const attrDiv = document.createElement('div');
+                attrDiv.className = 'attribute';
+                
+                let attrClass = '';
+                if (attr.isPK) attrClass = 'pk';
+                else if (attr.isFK) attrClass = 'fk';
+
+                attrDiv.innerHTML = `
+                    <span class="attribute-name ${attrClass}">${attr.name}</span>
+                    <span class="attribute-type">${attr.type}</span>
+                `;
+                body.appendChild(attrDiv);
+            });
+
+            entityDiv.appendChild(processNumber);
+            entityDiv.appendChild(header);
+            entityDiv.appendChild(body);
+            canvas.appendChild(entityDiv);
+
+            // Add click event
+            entityDiv.addEventListener('click', () => selectStep(stepKey));
+        }
+
+        function drawProcessFlow() {
+            // Clear existing flow elements
+            document.querySelectorAll('.flow-line, .flow-arrow-head, .flow-label, .cardinality-start, .cardinality-end').forEach(el => el.remove());
+
+            processFlow.forEach(flow => {
+                const fromEl = document.getElementById(flow.from);
+                const toEl = document.getElementById(flow.to);
+                
+                if (fromEl && toEl) {
+                    drawFlowConnection(fromEl, toEl, flow);
+                }
+            });
+        }
+
+        function drawFlowConnection(fromEl, toEl, flow) {
+            const canvas = document.getElementById('canvas');
+            
+            const fromRect = fromEl.getBoundingClientRect();
+            const toRect = toEl.getBoundingClientRect();
+            const canvasRect = canvas.getBoundingClientRect();
+
+            // Calculate connection points
+            const fromX = fromRect.left - canvasRect.left + fromRect.width / 2;
+            const fromY = fromRect.bottom - canvasRect.top;
+            const toX = toRect.left - canvasRect.left + toRect.width / 2;
+            const toY = toRect.top - canvasRect.top;
+
+            const length = Math.sqrt(Math.pow(toX - fromX, 2) + Math.pow(toY - fromY, 2));
+            const angle = Math.atan2(toY - fromY, toX - fromX) * 180 / Math.PI;
+
+            // Determine cardinality class
+            const cardinalityClass = flow.cardinality.replace(':', '-').toLowerCase();
+
+            // Create flow line with cardinality styling
+            const line = document.createElement('div');
+            line.className = `flow-line ${cardinalityClass}`;
+            if (animationEnabled) line.classList.add('animated');
+            line.style.width = length + 'px';
+            line.style.left = fromX + 'px';
+            line.style.top = fromY + 'px';
+            line.style.transform = `rotate(${angle}deg)`;
+            line.style.transformOrigin = '0 50%';
+
+            // Create cardinality endpoints
+            const startCardinality = flow.cardinality.split(':')[0];
+            const endCardinality = flow.cardinality.split(':')[1];
+
+            const startPoint = document.createElement('div');
+            startPoint.className = `cardinality-start ${startCardinality === '1' ? 'one' : 'many'}`;
+            startPoint.textContent = startCardinality;
+            startPoint.style.left = fromX - 10 + 'px';
+            startPoint.style.top = fromY - 10 + 'px';
+
+            const endPoint = document.createElement('div');
+            endPoint.className = `cardinality-end ${endCardinality === '1' ? 'one' : 'many'}`;
+            endPoint.textContent = endCardinality;
+            endPoint.style.left = toX - 10 + 'px';
+            endPoint.style.top = toY - 10 + 'px';
+
+            // Create arrow head with cardinality styling
+            const arrowHead = document.createElement('div');
+            arrowHead.className = `flow-arrow-head ${cardinalityClass}`;
+            if (animationEnabled) arrowHead.classList.add('animated');
+            arrowHead.style.left = toX - 15 + 'px';
+            arrowHead.style.top = toY - 10 + 'px';
+
+            // Create enhanced flow label with cardinality
+            const label = document.createElement('div');
+            label.className = `flow-label ${cardinalityClass}`;
+            label.innerHTML = `
+                <div style="font-weight: bold; font-size: 13px;">${flow.cardinality}</div>
+                <div style="font-size: 10px; opacity: 0.9;">${flow.label}</div>
+            `;
+            label.style.left = (fromX + toX) / 2 - 35 + 'px';
+            label.style.top = (fromY + toY) / 2 - 20 + 'px';
+
+            canvas.appendChild(line);
+            canvas.appendChild(startPoint);
+            canvas.appendChild(endPoint);
+            canvas.appendChild(arrowHead);
+            canvas.appendChild(label);
+        }
+
+        function selectStep(stepKey) {
+            // Remove previous selection
+            document.querySelectorAll('.entity').forEach(el => el.classList.remove('selected'));
+            
+            // Select new step
+            const stepEl = document.getElementById(stepKey);
+            stepEl.classList.add('selected');
+
+            // Show step details
+            showStepDetails(stepKey);
+        }
+
+        function showStepDetails(stepKey) {
+            const step = businessProcessSteps[stepKey];
+            
+            alert(`
+🎯 STEP ${step.step}: ${step.name}
+
+� RELATIONSHIP: ${getStepRelationship(step.step)}
+
+�📋 EXAMPLES:
+${step.examples.join('\n')}
+
+🔗 ATTRIBUTES:
+${step.attributes.map(attr => `• ${attr.name} (${attr.type})`).join('\n')}
+
+💼 BUSINESS LOGIC:
+This step ${getStepLogic(step.step)}
+            `);
+        }
+
+        function getStepRelationship(stepNumber) {
+            const relationships = {
+                1: "1:M → One business sector defines many specific interests",
+                2: "1:M → One specific interest generates many concrete issues", 
+                3: "1:M → One issue has many associated keywords",
+                4: "M:M → Many issues can have many weight assignments across sectors",
+                5: "M:M → Many weight assignments apply to many legislators",
+                6: "1:M → One legislator generates many scorecards over time periods",
+                7: "Final output - receives data from all previous steps"
+            };
+            return relationships[stepNumber] || "Part of the overall process flow.";
+        }
+
+        function getStepLogic(stepNumber) {
+            const logic = {
+                1: "defines the broad business areas that Friedkin Group operates in. Each sector has different regulatory priorities and revenue impacts.",
+                2: "breaks down each business sector into specific policy areas that directly affect Friedkin operations.",
+                3: "identifies concrete policy problems or opportunities within each interest area that require legislative attention.",
+                4: "creates searchable terms using AI agents that analyze legislative text, extract key phrases, identify semantic variants, and continuously refine keywords based on legislative document analysis.",
+                5: "assigns importance percentages when multiple business interests are selected. Supports both global portfolio weights (all sectors) and dynamic recalculation when filtering to specific sectors only.",
+                6: "processes legislative votes using AI-enhanced keyword matching, semantic relevance scoring, and multi-agent validation to calculate precise alignment scores with confidence-weighted adjustments for Friedkin interests.",
+                7: "displays legislators in a clean table format: navigation button, PDF export button, name, party, location, and scores. All detailed information is in the advanced scorecard.",
+                8: "final scorecard display with comprehensive PDF export capabilities. Supports executive summaries, detailed reports, Excel exports, and PowerPoint presentations.",
+                9: "professional document generation system with custom templates, branding, security features, and multi-format export capabilities."
+            };
+            return logic[stepNumber] || "is part of the overall process flow.";
+        }
+
+        function showExamples() {
+            examplesVisible = !examplesVisible;
+            
+            if (examplesVisible) {
+                createExampleBoxes();
+            } else {
+                document.querySelectorAll('.example-data').forEach(el => el.remove());
+            }
+        }
+
+        function createExampleBoxes() {
+            const canvas = document.getElementById('canvas');
+            
+            const examples = [
+                {
+                    step: 'business_sectors',
+                    x: 400, y: 120,
+                    title: 'Business Sector Examples',
+                    data: ['🚗 Automotive (Gulf States Toyota)', '🏨 Hospitality (Auberge Resorts)', '⚽ Sports (AS Roma)', '🚛 Transportation']
+                },
+                {
+                    step: 'specific_interests', 
+                    x: 800, y: 120,
+                    title: 'Specific Interest Examples',
+                    data: ['🚗 Toyota Dealership Network', '🏨 Auberge Resort Properties', '⚽ AS Roma Operations', '🚛 Gulf States Distribution']
+                },
+                {
+                    step: 'issues',
+                    x: 1200, y: 120, 
+                    title: 'Issue Examples',
+                    data: ['EV Mandate Compliance', 'Dealer Franchise Laws', 'H1-B Visa Regulations', 'FFP Financial Rules']
+                },
+                {
+                    step: 'interest_weights',
+                    x: 1000, y: 420,
+                    title: 'Dynamic Weight Examples',
+                    data: ['🌐 Global: Auto 35%, Trans 25%', '🎯 Selected: Auto 58%, Trans 42%', '🔍 Single: Auto 100%', '⚖️ Custom: User-defined ratios']
+                }
+            ];
+
+            examples.forEach(example => {
+                const exampleBox = document.createElement('div');
+                exampleBox.className = 'example-data';
+                exampleBox.style.left = example.x + 'px';
+                exampleBox.style.top = example.y + 'px';
+                
+                exampleBox.innerHTML = `
+                    <h4>${example.title}</h4>
+                    ${example.data.map(item => `<div>• ${item}</div>`).join('')}
+                `;
+                
+                canvas.appendChild(exampleBox);
+            });
+        }
+
+        function toggleAnimation() {
+            animationEnabled = !animationEnabled;
+            drawProcessFlow();
+        }
+
+        function zoomIn() {
+            currentZoom = Math.min(currentZoom * 1.2, 3);
+            applyZoom();
+        }
+
+        function zoomOut() {
+            currentZoom = Math.max(currentZoom * 0.8, 0.3);
+            applyZoom();
+        }
+
+        function applyZoom() {
+            const canvas = document.getElementById('canvas');
+            canvas.style.transform = `scale(${currentZoom})`;
+            canvas.style.transformOrigin = '0 0';
+        }
+
+        function resetView() {
+            currentZoom = 1;
+            applyZoom();
+            
+            document.querySelectorAll('.entity').forEach(el => el.classList.remove('selected'));
+            document.querySelectorAll('.example-data').forEach(el => el.remove());
+            examplesVisible = false;
+        }
+
+        function toggleLegend() {
+            const content = document.getElementById('legendContent');
+            const toggle = document.getElementById('legendToggle');
+            
+            if (content.classList.contains('collapsed')) {
+                content.classList.remove('collapsed');
+                toggle.textContent = '−';
+                toggle.style.transform = 'rotate(0deg)';
+            } else {
+                content.classList.add('collapsed');
+                toggle.textContent = '+';
+                toggle.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        function showWeightScenarios() {
+            let scenarioOptions = Object.keys(weightScenarios).map(key => {
+                const scenario = weightScenarios[key];
+                const weightDisplay = Object.entries(scenario.weights)
+                    .filter(([_, weight]) => weight > 0)
+                    .map(([sector, weight]) => `${sector}: ${weight}%`)
+                    .join(', ');
+                return `${key}: ${scenario.name} (${weightDisplay})`;
+            }).join('\n');
+
+            const selected = prompt(`🎯 SELECT WEIGHT SCENARIO:
+
+${scenarioOptions}
+
+Enter scenario key (global, automotive_focus, hospitality_focus, automotive_only, custom):`, currentWeightScenario);
+
+            if (selected && weightScenarios[selected]) {
+                currentWeightScenario = selected;
+                updateWeightDisplay();
+                showScenarioDetails(selected);
+            }
+        }
+
+        function updateWeightDisplay() {
+            const scenario = weightScenarios[currentWeightScenario];
+            const weightsEntity = document.getElementById('interest_weights');
+            
+            if (weightsEntity) {
+                // Add visual indicator for current scenario
+                const existingIndicator = weightsEntity.querySelector('.scenario-indicator');
+                if (existingIndicator) existingIndicator.remove();
+
+                const indicator = document.createElement('div');
+                indicator.className = 'scenario-indicator';
+                indicator.style.cssText = `
+                    position: absolute;
+                    top: -35px;
+                    right: -10px;
+                    background: linear-gradient(135deg, #2ecc71, #27ae60);
+                    color: white;
+                    padding: 4px 8px;
+                    border-radius: 12px;
+                    font-size: 10px;
+                    font-weight: bold;
+                    z-index: 10;
+                    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+                `;
+                indicator.textContent = scenario.name;
+                weightsEntity.appendChild(indicator);
+            }
+        }
+
+        function showScenarioDetails(scenarioKey) {
+            const scenario = weightScenarios[scenarioKey];
+            const activeWeights = Object.entries(scenario.weights)
+                .filter(([_, weight]) => weight > 0)
+                .map(([sector, weight]) => `• ${sector.toUpperCase()}: ${weight}%`)
+                .join('\n');
+
+            const inactiveWeights = Object.entries(scenario.weights)
+                .filter(([_, weight]) => weight === 0)
+                .map(([sector, _]) => `• ${sector.toUpperCase()}: EXCLUDED`)
+                .join('\n');
+
+            alert(`
+🎯 WEIGHT SCENARIO: ${scenario.name}
+
+📊 DESCRIPTION: ${scenario.description}
+
+✅ ACTIVE WEIGHTS:
+${activeWeights}
+
+${inactiveWeights ? `❌ EXCLUDED SECTORS:\n${inactiveWeights}\n` : ''}
+💡 IMPACT:
+Legislators will be scored based on these sector weightings.
+Excluded sectors won't affect the final scorecard calculations.
+
+🔄 SQL LOGIC:
+UPDATE interest_weights 
+SET calculated_weight = CASE 
+    WHEN sector_id = 1 THEN ${scenario.weights.automotive}
+    WHEN sector_id = 2 THEN ${scenario.weights.transportation}
+    WHEN sector_id = 3 THEN ${scenario.weights.hospitality}
+    WHEN sector_id = 4 THEN ${scenario.weights.sports}
+    ELSE ${scenario.weights.other}
+END
+WHERE is_active_selection = TRUE;
+            `);
+        }
+
+        // Tab switching functionality
+        function showTab(tabName, clickedElement) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            const targetContent = document.getElementById(tabName + '-content');
+            if (targetContent) {
+                targetContent.classList.add('active');
+            }
+            
+            // Add active class to clicked tab
+            if (clickedElement) {
+                clickedElement.classList.add('active');
+            } else {
+                // Fallback: find the tab button and activate it
+                const tabButtons = document.querySelectorAll('.tab');
+                tabButtons.forEach(tab => {
+                    if (tab.textContent.includes(getTabDisplayName(tabName))) {
+                        tab.classList.add('active');
+                    }
+                });
+            }
+            
+            // Reinitialize ERD if showing ERD tab
+            if (tabName === 'erd') {
+                setTimeout(() => {
+                    initBusinessProcess();
+                }, 100);
+            }
+        }
+
+        // Helper function to get display name for tab
+        function getTabDisplayName(tabName) {
+            const tabNames = {
+                'erd': 'Business Process ERD',
+                'mockups': 'Table & Scorecard Mockups',
+                'ai-agents': 'AI Agent Architecture',
+                'pdf-export': 'PDF Export System',
+                'technical': 'Technical Details'
+            };
+            return tabNames[tabName] || tabName;
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize the ERD
+            initBusinessProcess();
+            
+            // Make sure the first tab is active
+            showTab('erd', document.querySelector('.tab.active'));
+            
+            // Add some interactivity to mockup elements
+            document.querySelectorAll('.btn-scorecard, .btn-export').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const action = this.textContent.includes('Scorecard') ? 'scorecard' : 'export';
+                    const row = this.closest('tr');
+                    const name = row.cells[1].textContent;
+                    
+                    if (action === 'scorecard') {
+                        alert(`Opening detailed scorecard for ${name}...\n\nThis would navigate to a comprehensive scorecard view with:\n• Detailed voting history\n• Issue-by-issue analysis\n• Trend analysis over time\n• Peer comparisons\n• Strategic recommendations`);
+                    } else {
+                        alert(`Generating PDF export for ${name}...\n\nExport options:\n📊 Executive Summary PDF\n📈 Detailed Scorecard Excel\n🎨 PowerPoint Presentation\n📋 Custom Report\n\nChoose format and template in production system.`);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

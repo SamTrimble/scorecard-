@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friedkin Legislative Scorecard - Business Process ERD</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f1419 0%, #1a2332 50%, #2d3748 100%);
+            color: #e2e8f0;
+            overflow: auto;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(45, 55, 72, 0.95);
+            padding: 15px 20px;
+            border-bottom: 3px solid #4299e1;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .header h1 {
+            color: #63b3ed;
+            font-size: 28px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .nav-menu {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #4299e1, #63b3ed);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(66, 153, 225, 0.4);
+            background: linear-gradient(135deg, #63b3ed, #90cdf4);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #2b6cb0, #3182ce);
+            border-color: #90cdf4;
+            box-shadow: 0 2px 10px rgba(66, 153, 225, 0.3);
+        }
+
+        .main-content {
+            margin-top: 100px;
+            padding: 20px;
+        }
+
+        .erd-container {
+            background: rgba(45, 55, 72, 0.8);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px auto;
+            max-width: 1400px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        .process-title {
+            text-align: center;
+            color: #63b3ed;
+            font-size: 28px;
+            margin-bottom: 40px;
+            border-bottom: 3px solid #4299e1;
+            padding-bottom: 15px;
+        }
+
+        .process-flow {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .process-step {
+            background: linear-gradient(135deg, #2d3748, #4a5568);
+            border: 3px solid #4299e1;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .process-step:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(66, 153, 225, 0.3);
+        }
+
+        .step-number {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4299e1;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .step-title {
+            color: #63b3ed;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 15px 0 10px 0;
+        }
+
+        .step-description {
+            color: #cbd5e0;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .step-details {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #4a5568;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            font-size: 12px;
+            color: #a0aec0;
+        }
+
+        .detail-item::before {
+            content: "▶";
+            color: #4299e1;
+            margin-right: 8px;
+            font-size: 10px;
+        }
+
+        .flow-arrow {
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #4299e1;
+            font-size: 24px;
+            z-index: 10;
+        }
+
+        .process-step:nth-child(4n) .flow-arrow {
+            display: none;
+        }
+
+        .second-row {
+            margin-top: 50px;
+        }
+
+        .relationship-info {
+            background: rgba(66, 153, 225, 0.1);
+            border: 2px solid #4299e1;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+
+        .relationship-title {
+            color: #63b3ed;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .relationship-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .relationship-type {
+            background: rgba(45, 55, 72, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #4299e1;
+        }
+
+        .rel-type-title {
+            color: #63b3ed;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .rel-examples {
+            font-size: 12px;
+            color: #cbd5e0;
+        }
+
+        .footer-info {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            border-top: 2px solid #4a5568;
+            color: #a0aec0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .process-flow {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+            
+            .relationship-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 10px 15px;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+                margin-bottom: 10px;
+            }
+            
+            .nav-menu {
+                gap: 10px;
+            }
+            
+            .nav-btn {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+            
+            .process-flow {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .main-content {
+                margin-top: 120px;
+                padding: 15px;
+            }
+            
+            .erd-container {
+                padding: 20px;
+            }
+            
+            .process-title {
+                font-size: 22px;
+            }
+            
+            .step-title {
+                font-size: 16px;
+            }
+            
+            .step-description {
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav-menu {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav-btn {
+                width: 200px;
+                text-align: center;
+            }
+            
+            .main-content {
+                margin-top: 200px;
+            }
+            
+            .process-title {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏛️ Friedkin Scorecard - Business Process ERD</h1>
+        <div class="nav-menu">
+            <a href="friedkin_main_erd.html" class="nav-btn active">Main ERD</a>
+            <a href="friedkin_table_mockups.html" class="nav-btn">Table Mockups</a>
+            <a href="friedkin_scorecard.html" class="nav-btn">Scorecard</a>
+            <a href="friedkin_ai_agents.html" class="nav-btn">AI Agents</a>
+            <a href="friedkin_pdf_export.html" class="nav-btn">PDF Export</a>
+            <a href="friedkin_technical_docs.html" class="nav-btn">Technical Docs</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="erd-container">
+            <div class="process-title">
+                📊 Friedkin Legislative Scorecard - 8-Step Business Process Flow
+            </div>
+
+            <div class="process-flow">
+                <!-- Step 1: Topics/Business Sector -->
+                <div class="process-step" onclick="showStepDetails(1)">
+                    <div class="step-number">1</div>
+                    <div class="step-title">🏢 Topics/Business Sector</div>
+                    <div class="step-description">Primary business sectors and industry categories</div>
+                    <div class="step-details">
+                        <div class="detail-item">Automotive Industry</div>
+                        <div class="detail-item">Real Estate Development</div>
+                        <div class="detail-item">Financial Services</div>
+                        <div class="detail-item">Entertainment/Sports</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                </div>
+
+                <!-- Step 2: Subtopic/Specific Interest -->
+                <div class="process-step" onclick="showStepDetails(2)">
+                    <div class="step-number">2</div>
+                    <div class="step-title">🎯 Subtopic/Specific Interest</div>
+                    <div class="step-description">Granular areas of lobbying focus within sectors</div>
+                    <div class="step-details">
+                        <div class="detail-item">EV Manufacturing</div>
+                        <div class="detail-item">Commercial Real Estate</div>
+                        <div class="detail-item">Banking Regulations</div>
+                        <div class="detail-item">Tax Policy</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                </div>
+
+                <!-- Step 3: Issues -->
+                <div class="process-step" onclick="showStepDetails(3)">
+                    <div class="step-number">3</div>
+                    <div class="step-title">⚖️ Issues</div>
+                    <div class="step-description">Specific legislative or regulatory matters</div>
+                    <div class="step-details">
+                        <div class="detail-item">Infrastructure Bill</div>
+                        <div class="detail-item">Tax Reform</div>
+                        <div class="detail-item">Environmental Regulations</div>
+                        <div class="detail-item">Trade Policies</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                </div>
+
+                <!-- Step 4: Keywords -->
+                <div class="process-step" onclick="showStepDetails(4)">
+                    <div class="step-number">4</div>
+                    <div class="step-title">🔍 Keywords of Issues & Interest</div>
+                    <div class="step-description">AI-enhanced search terms and semantic analysis</div>
+                    <div class="step-details">
+                        <div class="detail-item">AI Agent Enhancement</div>
+                        <div class="detail-item">Semantic Expansion</div>
+                        <div class="detail-item">Context Analysis</div>
+                        <div class="detail-item">Dynamic Updates</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="process-flow second-row">
+                <!-- Step 5: Weighted Level -->
+                <div class="process-step" onclick="showStepDetails(5)">
+                    <div class="step-number">5</div>
+                    <div class="step-title">⚖️ Weighted Level</div>
+                    <div class="step-description">Priority scoring when multiple interests are selected</div>
+                    <div class="step-details">
+                        <div class="detail-item">High Priority (90-100%)</div>
+                        <div class="detail-item">Medium Priority (60-89%)</div>
+                        <div class="detail-item">Low Priority (30-59%)</div>
+                        <div class="detail-item">Dynamic Scenarios</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                </div>
+
+                <!-- Step 6: Legislators Table -->
+                <div class="process-step" onclick="showStepDetails(6)">
+                    <div class="step-number">6</div>
+                    <div class="step-title">🏛️ Legislators Table</div>
+                    <div class="step-description">Core legislative data with Friedkin-specific metrics</div>
+                    <div class="step-details">
+                        <div class="detail-item">8 Essential Columns</div>
+                        <div class="detail-item">Name, State, Party, Chamber</div>
+                        <div class="detail-item">Committee, Score, Photo, Bio</div>
+                        <div class="detail-item">AI Enhanced Data</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                </div>
+
+                <!-- Step 7: Scorecard -->
+                <div class="process-step" onclick="showStepDetails(7)">
+                    <div class="step-number">7</div>
+                    <div class="step-title">📈 Scorecard</div>
+                    <div class="step-description">AI-powered scoring with multi-modal analysis</div>
+                    <div class="step-details">
+                        <div class="detail-item">Score Calculation Engine</div>
+                        <div class="detail-item">Multi-Modal AI Analysis</div>
+                        <div class="detail-item">Real-time Updates</div>
+                        <div class="detail-item">Confidence Metrics</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                </div>
+
+                <!-- Step 8: Export/Action -->
+                <div class="process-step" onclick="showStepDetails(8)">
+                    <div class="step-number">8</div>
+                    <div class="step-title">📄 Export & Actions</div>
+                    <div class="step-description">Professional PDF generation and strategic actions</div>
+                    <div class="step-details">
+                        <div class="detail-item">Professional PDF Reports</div>
+                        <div class="detail-item">Excel Exports</div>
+                        <div class="detail-item">Strategic Recommendations</div>
+                        <div class="detail-item">Action Prioritization</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Relationship Information -->
+            <div class="relationship-info">
+                <div class="relationship-title">🔗 Database Relationships & Cardinality</div>
+                <div class="relationship-grid">
+                    <div class="relationship-type">
+                        <div class="rel-type-title">One-to-Many (1:M)</div>
+                        <div class="rel-examples">
+                            • Topic → Subtopics<br>
+                            • Subtopic → Issues<br>
+                            • Issue → Keywords<br>
+                            • Legislator → Scores
+                        </div>
+                    </div>
+                    <div class="relationship-type">
+                        <div class="rel-type-title">Many-to-Many (M:M)</div>
+                        <div class="rel-examples">
+                            • Legislators ↔ Issues<br>
+                            • Keywords ↔ Issues<br>
+                            • Legislators ↔ Committees<br>
+                            • Issues ↔ Weight Scenarios
+                        </div>
+                    </div>
+                    <div class="relationship-type">
+                        <div class="rel-type-title">One-to-One (1:1)</div>
+                        <div class="rel-examples">
+                            • Legislator → Photo<br>
+                            • Legislator → Bio<br>
+                            • Score → Calculation Details<br>
+                            • Export → PDF Document
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-info">
+                <p><strong>🤖 AI-Enhanced System:</strong> This ERD integrates 12 specialized AI agents for data acquisition, analysis, and strategic recommendations.</p>
+                <p><strong>📊 Real-time Processing:</strong> All data flows through advanced Score Calculation Engine with multi-modal validation and confidence scoring.</p>
+                <p><strong>📄 Professional Output:</strong> Complete PDF export system with executive summaries, detailed scorecards, and strategic action plans.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showStepDetails(stepNumber) {
+            const stepDetails = {
+                1: {
+                    title: "🏢 Topics/Business Sector",
+                    description: "Primary business sectors representing Friedkin Group's diverse interests",
+                    details: [
+                        "Automotive Industry - Manufacturing, dealerships, and EV technology",
+                        "Real Estate Development - Commercial and residential projects", 
+                        "Financial Services - Banking, investment, and fintech",
+                        "Entertainment/Sports - Teams, venues, and media properties",
+                        "Hospitality - Hotels, restaurants, and tourism",
+                        "Technology - Software, hardware, and digital platforms"
+                    ],
+                    relationships: "One-to-Many: Each Topic can have multiple Subtopics"
+                },
+                2: {
+                    title: "🎯 Subtopic/Specific Interest", 
+                    description: "Granular focus areas within each business sector",
+                    details: [
+                        "EV Manufacturing and Infrastructure",
+                        "Commercial Real Estate Development",
+                        "Banking and Financial Regulations",
+                        "Tax Policy and Corporate Structure",
+                        "Labor Relations and Employment",
+                        "Environmental and Sustainability Issues"
+                    ],
+                    relationships: "One-to-Many: Each Subtopic can address multiple Issues"
+                },
+                3: {
+                    title: "⚖️ Issues",
+                    description: "Specific legislative or regulatory matters affecting business interests",
+                    details: [
+                        "Infrastructure Investment and Jobs Act",
+                        "Corporate Tax Reform Legislation", 
+                        "Environmental Protection Regulations",
+                        "International Trade and Tariff Policies",
+                        "Labor Standards and Minimum Wage",
+                        "Healthcare and Employee Benefits"
+                    ],
+                    relationships: "Many-to-Many: Issues can relate to multiple Keywords and Legislators"
+                },
+                4: {
+                    title: "🔍 Keywords of Issues & Interest",
+                    description: "AI-enhanced search terms with semantic analysis and context awareness",
+                    details: [
+                        "AI Agent Enhancement - Semantic expansion and context analysis",
+                        "Dynamic Keyword Generation - Real-time updates based on legislative activity",
+                        "Cross-Modal Integration - Text, visual, and audio keyword extraction",
+                        "Sentiment-Aware Keywords - Positive/negative context understanding",
+                        "Relationship Mapping - Keywords linked to legislators and voting patterns",
+                        "Confidence Scoring - AI confidence levels for keyword relevance"
+                    ],
+                    relationships: "Many-to-Many: Keywords can relate to multiple Issues and be enhanced by AI Agents"
+                },
+                5: {
+                    title: "⚖️ Weighted Level",
+                    description: "Dynamic priority scoring system for multiple interest scenarios",
+                    details: [
+                        "High Priority (90-100%) - Critical business impact issues",
+                        "Medium Priority (60-89%) - Important but non-critical matters",
+                        "Low Priority (30-59%) - Monitoring and awareness level",
+                        "Dynamic Scenarios - Adjustable weights based on business conditions",
+                        "AI-Suggested Weights - Machine learning recommendations",
+                        "Historical Performance - Weight optimization based on past results"
+                    ],
+                    relationships: "One-to-Many: Each Weight Level can apply to multiple Issue scenarios"
+                },
+                6: {
+                    title: "🏛️ Legislators Table",
+                    description: "Streamlined 8-column structure with essential legislator information",
+                    details: [
+                        "Name - Full legislator name with standardized formatting",
+                        "State - State representation with district information",
+                        "Party - Political party affiliation and caucus membership",
+                        "Chamber - House or Senate designation",
+                        "Committee - Primary committee assignments and leadership roles",
+                        "Score - Friedkin alignment score (0-100 scale)",
+                        "Photo - AI-sourced official photos with facial recognition",
+                        "Bio - Condensed biography with key background information"
+                    ],
+                    relationships: "One-to-Many: Each Legislator can have multiple Scores across different Issues"
+                },
+                7: {
+                    title: "📈 Scorecard",
+                    description: "AI-powered scoring engine with multi-modal analysis and real-time updates",
+                    details: [
+                        "Score Calculation Engine - Weighted algorithms with multiple data inputs",
+                        "Multi-Modal AI Analysis - Text, visual, and behavioral pattern analysis",
+                        "Real-time Updates - Continuous score recalculation based on new data",
+                        "Confidence Metrics - AI confidence levels for each score component",
+                        "Historical Tracking - Score evolution over time with trend analysis",
+                        "Predictive Modeling - Future voting behavior predictions"
+                    ],
+                    relationships: "Many-to-One: Multiple data sources contribute to each Scorecard entry"
+                },
+                8: {
+                    title: "📄 Export & Actions",
+                    description: "Professional document generation and strategic action recommendations",
+                    details: [
+                        "Professional PDF Reports - Executive summaries with visual charts",
+                        "Excel Exports - Detailed data tables with filtering capabilities",
+                        "PowerPoint Presentations - Ready-to-present strategic briefings",
+                        "Strategic Recommendations - AI-generated action priorities",
+                        "Custom Templates - Branded document formats",
+                        "Automated Scheduling - Regular report generation and distribution"
+                    ],
+                    relationships: "One-to-One: Each Export action generates one specific document type"
+                }
+            };
+
+            const step = stepDetails[stepNumber];
+            if (step) {
+                alert(`${step.title}\n\n${step.description}\n\nKey Components:\n${step.details.map(d => `• ${d}`).join('\n')}\n\nDatabase Relationships:\n${step.relationships}`);
+            }
+        }
+    </script>
+</body>
+</html>

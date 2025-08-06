@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friedkin Scorecard - AI Agents</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f1419 0%, #1a2332 50%, #2d3748 100%);
+            color: #e2e8f0;
+            overflow-x: auto;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(45, 55, 72, 0.95);
+            padding: 15px 20px;
+            border-bottom: 3px solid #4299e1;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .header h1 {
+            color: #63b3ed;
+            font-size: 24px;
+            display: inline-block;
+        }
+
+        .nav-menu {
+            float: right;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            border: 2px solid #4299e1;
+            border-radius: 8px;
+            background: transparent;
+            color: #63b3ed;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .nav-btn:hover {
+            background: #4299e1;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background: #4299e1;
+            color: white;
+        }
+
+        .main-content {
+            margin-top: 80px;
+            padding: 20px;
+        }
+
+        .ai-overview {
+            background: rgba(45, 55, 72, 0.8);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+
+        .overview-title {
+            color: #63b3ed;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .overview-description {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #cbd5e0;
+            max-width: 800px;
+            margin: 0 auto 30px auto;
+        }
+
+        .ai-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .ai-agent-card {
+            background: linear-gradient(135deg, #2d3748, #4a5568);
+            border: 3px solid;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .ai-agent-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.5);
+        }
+
+        .agent-header {
+            background: linear-gradient(135deg, rgba(66, 153, 225, 0.9), rgba(49, 130, 206, 0.9));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .agent-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .agent-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .agent-type {
+            font-size: 12px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .agent-body {
+            padding: 25px;
+        }
+
+        .agent-section {
+            margin-bottom: 20px;
+        }
+
+        .agent-section h4 {
+            color: #63b3ed;
+            font-size: 14px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #4a5568;
+            padding-bottom: 5px;
+        }
+
+        .agent-list {
+            list-style: none;
+        }
+
+        .agent-list li {
+            padding: 5px 0;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            color: #cbd5e0;
+        }
+
+        .agent-list li::before {
+            content: "▶";
+            color: #4299e1;
+            margin-right: 8px;
+            font-size: 10px;
+        }
+
+        .confidence-section {
+            background: rgba(66, 153, 225, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .confidence-label {
+            font-size: 12px;
+            color: #63b3ed;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .confidence-meter {
+            position: relative;
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+
+        .confidence-high { background: linear-gradient(90deg, #38a169, #2f855a); }
+        .confidence-medium { background: linear-gradient(90deg, #d69e2e, #b7791f); }
+        .confidence-low { background: linear-gradient(90deg, #e53e3e, #c53030); }
+
+        .confidence-text {
+            text-align: center;
+            margin-top: 5px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* Agent Type Colors */
+        .legislative-analyzer { border-color: #e53e3e; }
+        .semantic-enhancement { border-color: #38a169; }
+        .legislative-data { border-color: #3b82f6; }
+        .computer-vision { border-color: #8b5cf6; }
+        .nlp-sentiment { border-color: #06b6d4; }
+        .ml-prediction { border-color: #f59e0b; }
+        .network-analysis { border-color: #ef4444; }
+        .news-intelligence { border-color: #10b981; }
+        .scoring-validation { border-color: #805ad5; }
+        .strategic-ai { border-color: #dc2626; }
+        .orchestration { border-color: #0bc5ea; }
+        .document-export { border-color: #7c3aed; }
+
+        .integration-flow {
+            background: rgba(66, 153, 225, 0.1);
+            border: 2px solid #4299e1;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        .flow-title {
+            color: #63b3ed;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .flow-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .flow-step {
+            background: rgba(45, 55, 72, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .flow-step::after {
+            content: "→";
+            position: absolute;
+            right: -25px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #4299e1;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .flow-step:last-child::after {
+            display: none;
+        }
+
+        .step-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .step-title {
+            color: #63b3ed;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .step-desc {
+            font-size: 12px;
+            color: #cbd5e0;
+        }
+
+        .architecture-summary {
+            background: rgba(45, 55, 72, 0.8);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        .summary-title {
+            color: #63b3ed;
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .summary-item {
+            background: rgba(66, 153, 225, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid #4299e1;
+        }
+
+        .summary-item h4 {
+            color: #63b3ed;
+            margin-bottom: 10px;
+        }
+
+        .summary-item p {
+            font-size: 14px;
+            color: #cbd5e0;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🤖 Friedkin Scorecard - AI Agent Architecture</h1>
+        <div class="nav-menu">
+            <a href="friedkin_main_erd.html" class="nav-btn">Main ERD</a>
+            <a href="friedkin_table_mockups.html" class="nav-btn">Table Mockups</a>
+            <a href="friedkin_scorecard.html" class="nav-btn">Scorecard</a>
+            <a href="friedkin_ai_agents.html" class="nav-btn active">AI Agents</a>
+            <a href="friedkin_pdf_export.html" class="nav-btn">PDF Export</a>
+            <a href="friedkin_technical_docs.html" class="nav-btn">Technical Docs</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <!-- AI Overview -->
+        <div class="ai-overview">
+            <div class="overview-title">🤖 Advanced Multi-Modal AI Architecture</div>
+            <div class="overview-description">
+                The Friedkin Scorecard leverages 12 specialized AI agents working in orchestrated harmony to provide 
+                comprehensive political intelligence. From legislative data acquisition to strategic recommendations, 
+                each agent contributes unique capabilities to deliver actionable insights with unprecedented accuracy 
+                and depth.
+            </div>
+        </div>
+
+        <!-- AI Agents Grid -->
+        <div class="ai-grid">
+            <!-- Orchestration Agent -->
+            <div class="ai-agent-card orchestration" onclick="showAgentDetails('orchestration')">
+                <div class="agent-header">
+                    <span class="agent-icon">🎯</span>
+                    <div class="agent-name">Strategic AI Orchestration Agent</div>
+                    <div class="agent-type">Coordination & Management</div>
+                </div>
+                <div class="agent-body">
+                    <div class="agent-section">
+                        <h4>🎯 Core Responsibilities</h4>
+                        <ul class="agent-list">
+                            <li>Multi-modal AI coordination and workflow management</li>
+                            <li>Action prioritization and outcome prediction</li>
+                            <li>Strategic resource allocation across intelligence streams</li>
+                            <li>Real-time decision making and adaptive responses</li>
+                        </ul>
+                    </div>
+                    <div class="agent-section">
+                        <h4>🤖 AI Models</h4>
+                        <ul class="agent-list">
+                            <li>GPT-4-Turbo</li>
+                            <li>Claude-3.5-Sonnet</li>
+                            <li>Strategic Decision Trees</li>
+                        </ul>
+                    </div>
+                    <div class="confidence-section">
+                        <div class="confidence-label">AI Confidence Level</div>
+                        <div class="confidence-meter">
+                            <div class="confidence-fill confidence-high" style="width: 95%"></div>
+                        </div>
+                        <div class="confidence-text">95%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legislative Data Agent -->
+            <div class="ai-agent-card legislative-data" onclick="showAgentDetails('legislative-data')">
+                <div class="agent-header">
+                    <span class="agent-icon">📥</span>
+                    <div class="agent-name">Legislative Data Acquisition Agent</div>
+                    <div class="agent-type">Data Collection & Processing</div>
+                </div>
+                <div class="agent-body">
+                    <div class="agent-section">
+                        <h4>🎯 Core Responsibilities</h4>
+                        <ul class="agent-list">
+                            <li>Real-time bill text extraction from Congress.gov</li>
+                            <li>Roll call vote data harvesting and processing</li>
+                            <li>Committee hearing transcripts acquisition</li>
+                            <li>Automated data quality validation and cleansing</li>
+                        </ul>
+                    </div>
+                    <div class="agent-section">
+                        <h4>🤖 AI Models</h4>
+                        <ul class="agent-list">
+                            <li>Web Scrapers</li>
+                            <li>API Clients</li>
+                            <li>OCR Systems</li>
+                        </ul>
+                    </div>
+                    <div class="confidence-section">
+                        <div class="confidence-label">AI Confidence Level</div>
+                        <div class="confidence-meter">
+                            <div class="confidence-fill confidence-high" style="width: 94%"></div>
+                        </div>
+                        <div class="confidence-text">94%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Computer Vision Agent -->
+            <div class="ai-agent-card computer-vision" onclick="showAgentDetails('computer-vision')">
+                <div class="agent-header">
+                    <span class="agent-icon">👁️</span>
+                    <div class="agent-name">Computer Vision Intelligence Agent</div>
+                    <div class="agent-type">Visual Analysis & Recognition</div>
+                </div>
+                <div class="agent-body">
+                    <div class="agent-section">
+                        <h4>🎯 Core Responsibilities</h4>
+                        <ul class="agent-list">
+                            <li>Automatic photo sourcing from official databases</li>
+                            <li>Facial recognition and legislator identification</li>
+                            <li>Event attendance analysis from photos/videos</li>
+                            <li>Document OCR and visual data extraction</li>
+                        </ul>
+                    </div>
+                    <div class="agent-section">
+                        <h4>🤖 AI Models</h4>
+                        <ul class="agent-list">
+                            <li>YOLOv8</li>
+                            <li>ResNet-50</li>
+                            <li>OpenCV</li>
+                            <li>Tesseract OCR</li>
+                        </ul>
+                    </div>
+                    <div class="confidence-section">
+                        <div class="confidence-label">AI Confidence Level</div>
+                        <div class="confidence-meter">
+                            <div class="confidence-fill confidence-high" style="width: 88%"></div>
+                        </div>
+                        <div class="confidence-text">88%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NLP Sentiment Agent -->
+            <div class="ai-agent-card nlp-sentiment" onclick="showAgentDetails('nlp-sentiment')">
+                <div class="agent-header">
+                    <span class="agent-icon">💬</span>
+                    <div class="agent-name">NLP Sentiment Intelligence Agent</div>
+                    <div class="agent-type">Language Processing & Analysis</div>
+                </div>
+                <div class="agent-body">
+                    <div class="agent-section">
+                        <h4>🎯 Core Responsibilities</h4>
+                        <ul class="agent-list">
+                            <li>Social media sentiment analysis across platforms</li>
+                            <li>Speech transcription and tone analysis</li>
+                            <li>Public statement sentiment scoring</li>
+                            <li>Political rhetoric pattern recognition</li>
+                        </ul>
+                    </div>
+                    <div class="agent-section">
+                        <h4>🤖 AI Models</h4>
+                        <ul class="agent-list">
+                            <li>BERT-Large</li>
+                            <li>RoBERTa</li>
+                            <li>VADER</li>
+                            <li>Custom Political NLP</li>
+                        </ul>
+                    </div>
+                    <div class="confidence-section">
+                        <div class="confidence-label">AI Confidence Level</div>
+                        <div class="confidence-meter">
+                            <div class="confidence-fill confidence-high" style="width: 92%"></div>
+                        </div>
+                        <div class="confidence-text">92%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legislative Analyzer -->
+            <div class="ai-agent-card legislative-analyzer" onclick="showAgentDetails('legislative-analyzer')">
+                <div class="agent-header">
+                    <span class="agent-icon">📊</span>
+                    <div class="agent-name">Legislative Analyzer Agent</div>
+                    <div class="agent-type">Document Analysis & Scoring</div>
+                </div>
+                <div class="agent-body">
+                    <div class="agent-section">
+                        <h4>🎯 Core Responsibilities</h4>
+                        <ul class="agent-list">
+                            <li>Congressional bill text analysis and interpretation</li>
+                            <li>Roll call vote processing and pattern detection</li>
+                            <li>Political position extraction and scoring</li>
+                            <li>Regulatory impact assessment and prediction</li>
+                        </ul>
+                    </div>
+                    <div class="agent-section">
+                        <h4>🤖 AI Models</h4>
+                        <ul class="agent-list">
+                            <li>Claude-3.5-Sonnet</li>
+                            <li>Gemini-1.5-Pro</li>
+                            <li>Legal BERT</li>
+                        </ul>
+                    </div>
+                    <div class="confidence-section">
+                        <div class="confidence-label">AI Confidence Level</div>
+                        <div class="confidence-meter">
+                            <div class="confidence-fill confidence-high" style="width: 89%"></div>
+                        </div>
+                        <div class="confidence-text">89%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ML Prediction Agent -->
+            <div class="ai-agent-card ml-prediction" onclick="showAgentDetails('ml-prediction')">
+                <div class="agent-header">
+                    <span class="agent-icon">🧠</span>
+                    <div class="agent-name">ML Prediction Intelligence Agent</div>
+                    <div class="agent-type">Predictive Modeling & Analysis</div>
+                </div>
+                <div class="agent-body">
+                    <div class="agent-section">
+                        <h4>🎯 Core Responsibilities</h4>
+                        <ul class="agent-list">
+                            <li>Predictive voting behavior modeling</li>
+                            <li>Pattern recognition in legislative decisions</li>
+                            <li>Risk assessment and outcome prediction</li>
+                            <li>Multi-factor decision modeling</li>
+                        </ul>
+                    </div>
+                    <div class="agent-section">
+                        <h4>🤖 AI Models</h4>
+                        <ul class="agent-list">
+                            <li>XGBoost</li>
+                            <li>Random Forest</li>
+                            <li>Neural Networks</li>
+                            <li>Ensemble Methods</li>
+                        </ul>
+                    </div>
+                    <div class="confidence-section">
+                        <div class="confidence-label">AI Confidence Level</div>
+                        <div class="confidence-meter">
+                            <div class="confidence-fill confidence-high" style="width: 86%"></div>
+                        </div>
+                        <div class="confidence-text">86%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Network Analysis Agent -->
+            <div class="ai-agent-card network-analysis" onclick="showAgentDetails('network-analysis')">
+                <div class="agent-header">
+                    <span class="agent-icon">🕸️</span>
+                    <div class="agent-name">Network Analysis Intelligence Agent</div>
+                    <div class="agent-type">Relationship Mapping & Influence</div>
+                </div>
+                <div class="agent-body">
+                    <div class="agent-section">
+                        <h4>🎯 Core Responsibilities</h4>
+                        <ul class="agent-list">
+                            <li>Relationship mapping algorithms</li>
+                            <li>Influence network analysis</li>
+                            <li>Coalition pattern detection</li>
+                            <li>Power structure visualization</li>
+                        </ul>
+                    </div>
+                    <div class="agent-section">
+                        <h4>🤖 AI Models</h4>
+                        <ul class="agent-list">
+                            <li>NetworkX</li>
+                            <li>Graph Neural Networks</li>
+                            <li>Community Detection</li>
+                        </ul>
+                    </div>
+                    <div class="confidence-section">
+                        <div class="confidence-label">AI Confidence Level</div>
+                        <div class="confidence-meter">
+                            <div class="confidence-fill confidence-high" style="width: 84%"></div>
+                        </div>
+                        <div class="confidence-text">84%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- News Intelligence Agent -->
+            <div class="ai-agent-card news-intelligence" onclick="showAgentDetails('news-intelligence')">
+                <div class="agent-header">
+                    <span class="agent-icon">📰</span>
+                    <div class="agent-name">News Intelligence Agent</div>
+                    <div class="agent-type">Media Monitoring & Analysis</div>
+                </div>
+                <div class="agent-body">
+                    <div class="agent-section">
+                        <h4>🎯 Core Responsibilities</h4>
+                        <ul class="agent-list">
+                            <li>Real-time media monitoring and sentiment scoring</li>
+                            <li>News impact analysis on legislative behavior</li>
+                            <li>Public narrative trend detection</li>
+                            <li>Crisis and opportunity identification</li>
+                        </ul>
+                    </div>
+                    <div class="agent-section">
+                        <h4>🤖 AI Models</h4>
+                        <ul class="agent-list">
+                            <li>News API</li>
+                            <li>RSS Aggregators</li>
+                            <li>Sentiment Analysis</li>
+                            <li>Topic Modeling</li>
+                        </ul>
+                    </div>
+                    <div class="confidence-section">
+                        <div class="confidence-label">AI Confidence Level</div>
+                        <div class="confidence-meter">
+                            <div class="confidence-fill confidence-high" style="width: 90%"></div>
+                        </div>
+                        <div class="confidence-text">90%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Semantic Enhancement Agent -->
+            <div class="ai-agent-card semantic-enhancement" onclick="showAgentDetails('semantic-enhancement')">
+                <div class="agent-header">
+                    <span class="agent-icon">🔍</span>
+                    <div class="agent-name">Semantic Enhancement Agent</div>
+                    <div class="agent-type">Data Correlation & Enhancement</div>
+                </div>
+                <div class="agent-body">
+                    <div class="agent-section">
+                        <h4>🎯 Core Responsibilities</h4>
+                        <ul class="agent-list">
+                            <li>Keyword expansion and refinement</li>
+                            <li>Semantic similarity analysis</li>
+                            <li>Cross-modal data correlation</li>
+                            <li>Intelligence synthesis optimization</li>
+                        </ul>
+                    </div>
+                    <div class="agent-section">
+                        <h4>🤖 AI Models</h4>
+                        <ul class="agent-list">
+                            <li>GPT-4-Turbo</li>
+                            <li>Sentence-BERT</li>
+                            <li>Word2Vec</li>
+                            <li>CLIP</li>
+                        </ul>
+                    </div>
+                    <div class="confidence-section">
+                        <div class="confidence-label">AI Confidence Level</div>
+                        <div class="confidence-meter">
+                            <div class="confidence-fill confidence-high" style="width: 94%"></div>
+                        </div>
+                        <div class="confidence-text">94%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Multi-Modal Validation Agent -->
+            <div class="ai-agent-card scoring-validation" onclick="showAgentDetails('scoring-validation')">
+                <div class="agent-header">
+                    <span class="agent-icon">✅</span>
+                    <div class="agent-name">Multi-Modal Validation Agent</div>
+                    <div class="agent-type">Quality Assurance & Verification</div>
+                </div>
+                <div class="agent-body">
+                    <div class="agent-section">
+                        <h4>🎯 Core Responsibilities</h4>
+                        <ul class="agent-list">
+                            <li>Cross-modal score verification</li>
+                            <li>Intelligence source validation</li>
+                            <li>Anomaly detection and quality assurance</li>
+                            <li>Multi-source truth reconciliation</li>
+                        </ul>
+                    </div>
+                    <div class="agent-section">
+                        <h4>🤖 AI Models</h4>
+                        <ul class="agent-list">
+                            <li>Ensemble Methods</li>
+                            <li>Cross-Validation</li>
+                            <li>Anomaly Detection</li>
+                        </ul>
+                    </div>
+                    <div class="confidence-section">
+                        <div class="confidence-label">AI Confidence Level</div>
+                        <div class="confidence-meter">
+                            <div class="confidence-fill confidence-high" style="width: 91%"></div>
+                        </div>
+                        <div class="confidence-text">91%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Strategic AI Agent -->
+            <div class="ai-agent-card strategic-ai" onclick="showAgentDetails('strategic-ai')">
+                <div class="agent-header">
+                    <span class="agent-icon">🎲</span>
+                    <div class="agent-name">Strategic AI Recommendation Agent</div>
+                    <div class="agent-type">Strategic Planning & Optimization</div>
+                </div>
+                <div class="agent-body">
+                    <div class="agent-section">
+                        <h4>🎯 Core Responsibilities</h4>
+                        <ul class="agent-list">
+                            <li>Actionable insight generation</li>
+                            <li>Strategic recommendation synthesis</li>
+                            <li>ROI prediction for lobbying actions</li>
+                            <li>Multi-scenario strategic planning</li>
+                        </ul>
+                    </div>
+                    <div class="agent-section">
+                        <h4>🤖 AI Models</h4>
+                        <ul class="agent-list">
+                            <li>Strategic Decision Models</li>
+                            <li>Game Theory AI</li>
+                            <li>Optimization Algorithms</li>
+                        </ul>
+                    </div>
+                    <div class="confidence-section">
+                        <div class="confidence-label">AI Confidence Level</div>
+                        <div class="confidence-meter">
+                            <div class="confidence-fill confidence-high" style="width: 87%"></div>
+                        </div>
+                        <div class="confidence-text">87%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Document Export Agent -->
+            <div class="ai-agent-card document-export" onclick="showAgentDetails('document-export')">
+                <div class="agent-header">
+                    <span class="agent-icon">📄</span>
+                    <div class="agent-name">Document Export & PDF Generation Agent</div>
+                    <div class="agent-type">Report Generation & Publishing</div>
+                </div>
+                <div class="agent-body">
+                    <div class="agent-section">
+                        <h4>🎯 Core Responsibilities</h4>
+                        <ul class="agent-list">
+                            <li>Professional PDF scorecard generation</li>
+                            <li>Interactive table export capabilities</li>
+                            <li>Multi-format report generation</li>
+                            <li>Custom template design and branding</li>
+                        </ul>
+                    </div>
+                    <div class="agent-section">
+                        <h4>🤖 AI Models</h4>
+                        <ul class="agent-list">
+                            <li>ReportLab PDF</li>
+                            <li>WeasyPrint</li>
+                            <li>Puppeteer Headless</li>
+                            <li>Template Engines</li>
+                        </ul>
+                    </div>
+                    <div class="confidence-section">
+                        <div class="confidence-label">AI Confidence Level</div>
+                        <div class="confidence-meter">
+                            <div class="confidence-fill confidence-high" style="width: 93%"></div>
+                        </div>
+                        <div class="confidence-text">93%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Integration Flow -->
+        <div class="integration-flow">
+            <div class="flow-title">🔄 AI Agent Integration Workflow</div>
+            <div class="flow-steps">
+                <div class="flow-step">
+                    <span class="step-icon">📥</span>
+                    <div class="step-title">Data Acquisition</div>
+                    <div class="step-desc">Legislative data harvesting and initial processing</div>
+                </div>
+                <div class="flow-step">
+                    <span class="step-icon">🔍</span>
+                    <div class="step-title">Multi-Modal Analysis</div>
+                    <div class="step-desc">Computer vision, NLP, and semantic enhancement</div>
+                </div>
+                <div class="flow-step">
+                    <span class="step-icon">🧠</span>
+                    <div class="step-title">Intelligence Processing</div>
+                    <div class="step-desc">ML prediction and network analysis</div>
+                </div>
+                <div class="flow-step">
+                    <span class="step-icon">✅</span>
+                    <div class="step-title">Validation</div>
+                    <div class="step-desc">Cross-modal verification and quality assurance</div>
+                </div>
+                <div class="flow-step">
+                    <span class="step-icon">🎯</span>
+                    <div class="step-title">Strategic Output</div>
+                    <div class="step-desc">Recommendations and professional reporting</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Architecture Summary -->
+        <div class="architecture-summary">
+            <div class="summary-title">🚀 AI Architecture Benefits</div>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <h4>🎯 Strategic Intelligence</h4>
+                    <p>12 specialized AI agents provide comprehensive political intelligence with 90%+ accuracy across all intelligence streams.</p>
+                </div>
+                <div class="summary-item">
+                    <h4>🔄 Real-time Processing</h4>
+                    <p>Continuous data acquisition and analysis ensuring up-to-date scorecards and strategic recommendations.</p>
+                </div>
+                <div class="summary-item">
+                    <h4>📊 Multi-Modal Analysis</h4>
+                    <p>Combines text, visual, and behavioral data for comprehensive legislator assessment and prediction.</p>
+                </div>
+                <div class="summary-item">
+                    <h4>✅ Quality Assurance</h4>
+                    <p>Cross-modal validation and anomaly detection ensure data integrity and reliable insights.</p>
+                </div>
+                <div class="summary-item">
+                    <h4>🎲 Strategic Recommendations</h4>
+                    <p>AI-powered action prioritization with ROI optimization for maximum lobbying effectiveness.</p>
+                </div>
+                <div class="summary-item">
+                    <h4>📄 Professional Output</h4>
+                    <p>Automated generation of executive summaries, detailed reports, and strategic briefing materials.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showAgentDetails(agentType) {
+            const agentDetails = {
+                'orchestration': {
+                    name: 'Strategic AI Orchestration Agent',
+                    description: 'Master coordinator managing all AI agents and strategic workflow',
+                    keyFeatures: [
+                        'Multi-modal AI coordination and workflow management',
+                        'Action prioritization and outcome prediction', 
+                        'Strategic resource allocation across intelligence streams',
+                        'Real-time decision making and adaptive responses',
+                        'Cross-platform intelligence synthesis and reporting'
+                    ],
+                    businessValue: 'Ensures all AI systems work in harmony to deliver maximum strategic value'
+                },
+                'legislative-data': {
+                    name: 'Legislative Data Acquisition Agent',
+                    description: 'Specialized in real-time congressional data harvesting and processing',
+                    keyFeatures: [
+                        'Real-time bill text extraction from Congress.gov',
+                        'Roll call vote data harvesting and processing',
+                        'Committee hearing transcripts acquisition',
+                        'Legislative calendar and scheduling data pull',
+                        'Automated data quality validation and cleansing'
+                    ],
+                    businessValue: 'Provides comprehensive, up-to-date legislative data foundation'
+                }
+                // Add more agent details as needed
+            };
+
+            const agent = agentDetails[agentType];
+            if (agent) {
+                alert(`${agent.name}\n\n${agent.description}\n\nKey Features:\n${agent.keyFeatures.map(f => `• ${f}`).join('\n')}\n\nBusiness Value:\n${agent.businessValue}`);
+            }
+        }
+    </script>
+</body>
+</html>

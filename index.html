@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friedkin Legislative Scorecard System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f1419 0%, #1a2332 50%, #2d3748 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .landing-container {
+            background: rgba(45, 55, 72, 0.8);
+            border-radius: 20px;
+            padding: 50px;
+            max-width: 800px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            border: 3px solid #4299e1;
+        }
+
+        .logo-title {
+            color: #63b3ed;
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 20px rgba(99, 179, 237, 0.5);
+        }
+
+        .subtitle {
+            color: #cbd5e0;
+            font-size: 24px;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        .description {
+            color: #a0aec0;
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 50px;
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .nav-card {
+            background: linear-gradient(135deg, #4299e1, #63b3ed);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 15px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .nav-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(66, 153, 225, 0.4);
+            background: linear-gradient(135deg, #63b3ed, #90cdf4);
+        }
+
+        .card-icon {
+            font-size: 36px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .card-desc {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .footer-info {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #4a5568;
+            color: #a0aec0;
+            font-size: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .landing-container {
+                padding: 30px 20px;
+                margin: 20px;
+            }
+            
+            .logo-title {
+                font-size: 32px;
+            }
+            
+            .subtitle {
+                font-size: 20px;
+            }
+            
+            .nav-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="landing-container">
+        <div class="logo-title">🏛️ Friedkin Legislative Scorecard</div>
+        <div class="subtitle">Comprehensive Political Intelligence System</div>
+        
+        <div class="description">
+            Advanced AI-powered legislative tracking and scorecard system designed for strategic political analysis, 
+            lobbying intelligence, and decision-making support.
+        </div>
+        
+        <div class="nav-grid">
+            <a href="friedkin_main_erd.html" class="nav-card">
+                <span class="card-icon">📊</span>
+                <div class="card-title">Business Process ERD</div>
+                <div class="card-desc">8-step workflow and database relationships</div>
+            </a>
+            
+            <a href="friedkin_table_mockups.html" class="nav-card">
+                <span class="card-icon">📋</span>
+                <div class="card-title">Table Mockups</div>
+                <div class="card-desc">Interactive data demonstrations</div>
+            </a>
+            
+            <a href="friedkin_scorecard.html" class="nav-card">
+                <span class="card-icon">🎯</span>
+                <div class="card-title">AI Scorecard</div>
+                <div class="card-desc">Enhanced legislator analysis dashboard</div>
+            </a>
+            
+            <a href="friedkin_ai_agents.html" class="nav-card">
+                <span class="card-icon">🤖</span>
+                <div class="card-title">AI Agents</div>
+                <div class="card-desc">12 specialized AI agent architecture</div>
+            </a>
+            
+            <a href="friedkin_pdf_export.html" class="nav-card">
+                <span class="card-icon">📄</span>
+                <div class="card-title">PDF Export</div>
+                <div class="card-desc">Professional document generation</div>
+            </a>
+            
+            <a href="friedkin_technical_docs.html" class="nav-card">
+                <span class="card-icon">⚙️</span>
+                <div class="card-title">Technical Docs</div>
+                <div class="card-desc">Complete system architecture</div>
+            </a>
+        </div>
+        
+        <div class="footer-info">
+            <strong>🚀 Features:</strong> Real-time AI analysis • Multi-modal data processing • Professional reporting • Strategic insights
+        </div>
+    </div>
+</body>
+</html>

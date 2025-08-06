@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friedkin Legislative Scorecard - Interactive ERD Designer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #333;
+            overflow: hidden;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 20px;
+            border-bottom: 3px solid #2a5298;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #1e3c72;
+            font-size: 24px;
+            display: inline-block;
+        }
+
+        .header .controls {
+            float: right;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #2a5298;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1e3c72;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100vw;
+            height: calc(100vh - 80px);
+            overflow: auto;
+            background: 
+                radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        }
+
+        .canvas {
+            position: relative;
+            width: 2000px;
+            height: 1500px;
+            margin: 20px;
+        }
+
+        .entity {
+            position: absolute;
+            background: white;
+            border: 2px solid #2a5298;
+            border-radius: 8px;
+            min-width: 200px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            cursor: move;
+            transition: all 0.3s ease;
+        }
+
+        .entity:hover {
+            box-shadow: 0 6px 25px rgba(0,0,0,0.3);
+            transform: translateY(-2px);
+        }
+
+        .entity.selected {
+            border-color: #ff6b35;
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.3);
+        }
+
+        .entity-header {
+            background: linear-gradient(135deg, #2a5298, #1e3c72);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 6px 6px 0 0;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .entity-type {
+            font-size: 11px;
+            opacity: 0.8;
+            background: rgba(255,255,255,0.2);
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .entity-body {
+            padding: 15px;
+        }
+
+        .attribute {
+            padding: 4px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .attribute:last-child {
+            border-bottom: none;
+        }
+
+        .attribute-name {
+            font-weight: 500;
+        }
+
+        .attribute-type {
+            color: #666;
+            font-size: 11px;
+        }
+
+        .pk {
+            color: #ff6b35;
+            font-weight: bold;
+        }
+
+        .fk {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .relationship-line {
+            position: absolute;
+            background: #2a5298;
+            transform-origin: 0 50%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .relationship-label {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #2a5298;
+            border: 1px solid #2a5298;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .sidebar {
+            position: fixed;
+            right: -300px;
+            top: 80px;
+            width: 300px;
+            height: calc(100vh - 80px);
+            background: rgba(255, 255, 255, 0.95);
+            border-left: 2px solid #2a5298;
+            padding: 20px;
+            transition: right 0.3s ease;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .sidebar.open {
+            right: 0;
+        }
+
+        .entity-details h3 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #2a5298;
+            padding-bottom: 5px;
+        }
+
+        .relationship-info {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border-left: 4px solid #2a5298;
+        }
+
+        .zoom-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 1000;
+        }
+
+        .zoom-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: #2a5298;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .zoom-btn:hover {
+            background: #1e3c72;
+            transform: scale(1.1);
+        }
+
+        .legend {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #2a5298;
+            font-size: 12px;
+            z-index: 1000;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+            margin-right: 8px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .entity.highlight {
+            animation: pulse 1s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏛️ Friedkin Legislative Scorecard - Interactive ERD</h1>
+        <div class="controls">
+            <button class="btn btn-secondary" onclick="resetView()">Reset View</button>
+            <button class="btn btn-secondary" onclick="toggleSidebar()">Entity Details</button>
+            <button class="btn btn-primary" onclick="generateSQL()">Generate SQL</button>
+            <button class="btn btn-primary" onclick="exportERD()">Export ERD</button>
+        </div>
+    </div>
+
+    <div class="canvas-container" id="canvasContainer">
+        <div class="canvas" id="canvas"></div>
+    </div>
+
+    <div class="sidebar" id="sidebar">
+        <div id="entityDetails">
+            <h3>Entity Details</h3>
+            <p>Click on an entity to see its details and relationships.</p>
+        </div>
+    </div>
+
+    <div class="zoom-controls">
+        <button class="zoom-btn" onclick="zoomIn()">+</button>
+        <button class="zoom-btn" onclick="zoomOut()">−</button>
+    </div>
+
+    <div class="legend">
+        <h4 style="margin-bottom: 10px; color: #1e3c72;">Legend</h4>
+        <div class="legend-item">
+            <div class="legend-color pk" style="background: #ff6b35;"></div>
+            <span>Primary Key (PK)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color fk" style="background: #28a745;"></div>
+            <span>Foreign Key (FK)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #2a5298;"></div>
+            <span>Relationship Line</span>
+        </div>
+    </div>
+
+    <script>
+        // Entity definitions with Friedkin-specific data
+        const entities = {
+            legislators: {
+                name: 'LEGISLATORS',
+                type: 'Core Entity',
+                position: { x: 100, y: 100 },
+                attributes: [
+                    { name: 'legislator_id', type: 'SERIAL', isPK: true },
+                    { name: 'first_name', type: 'VARCHAR(100)' },
+                    { name: 'last_name', type: 'VARCHAR(100)' },
+                    { name: 'party', type: 'VARCHAR(50)' },
+                    { name: 'state', type: 'VARCHAR(2)' },
+                    { name: 'district', type: 'VARCHAR(10)' },
+                    { name: 'chamber', type: 'VARCHAR(20)' },
+                    { name: 'level', type: 'VARCHAR(20)' },
+                    { name: 'committee_memberships', type: 'JSONB' },
+                    { name: 'next_election_date', type: 'DATE' }
+                ]
+            },
+            advocacy_organizations: {
+                name: 'ADVOCACY_ORGANIZATIONS',
+                type: 'Core Entity',
+                position: { x: 500, y: 100 },
+                attributes: [
+                    { name: 'organization_id', type: 'SERIAL', isPK: true },
+                    { name: 'name', type: 'VARCHAR(255)' },
+                    { name: 'acronym', type: 'VARCHAR(20)' },
+                    { name: 'type', type: 'VARCHAR(100)' },
+                    { name: 'industry_sector', type: 'VARCHAR(100)' },
+                    { name: 'website', type: 'VARCHAR(500)' },
+                    { name: 'membership_size', type: 'INTEGER' },
+                    { name: 'parent_organization_id', type: 'INTEGER', isFK: true }
+                ]
+            },
+            advocacy_positions: {
+                name: 'ADVOCACY_POSITIONS',
+                type: 'Core Entity',
+                position: { x: 500, y: 400 },
+                attributes: [
+                    { name: 'position_id', type: 'SERIAL', isPK: true },
+                    { name: 'organization_id', type: 'INTEGER', isFK: true },
+                    { name: 'issue_title', type: 'VARCHAR(500)' },
+                    { name: 'position_description', type: 'TEXT' },
+                    { name: 'priority_level', type: 'VARCHAR(20)' },
+                    { name: 'friedkin_business_sector', type: 'VARCHAR(200)' },
+                    { name: 'friedkin_impact_level', type: 'VARCHAR(20)' },
+                    { name: 'strategic_importance', type: 'VARCHAR(50)' }
+                ]
+            },
+            legislative_bills: {
+                name: 'LEGISLATIVE_BILLS',
+                type: 'Core Entity',
+                position: { x: 100, y: 400 },
+                attributes: [
+                    { name: 'bill_id', type: 'SERIAL', isPK: true },
+                    { name: 'bill_number', type: 'VARCHAR(50)' },
+                    { name: 'title', type: 'VARCHAR(1000)' },
+                    { name: 'chamber', type: 'VARCHAR(20)' },
+                    { name: 'status', type: 'VARCHAR(100)' },
+                    { name: 'sponsor_legislator_id', type: 'INTEGER', isFK: true },
+                    { name: 'introduced_date', type: 'DATE' },
+                    { name: 'committee_assignments', type: 'JSONB' }
+                ]
+            },
+            votes: {
+                name: 'VOTES',
+                type: 'Junction Entity',
+                position: { x: 100, y: 700 },
+                attributes: [
+                    { name: 'vote_id', type: 'SERIAL', isPK: true },
+                    { name: 'bill_id', type: 'INTEGER', isFK: true },
+                    { name: 'legislator_id', type: 'INTEGER', isFK: true },
+                    { name: 'vote_value', type: 'VARCHAR(20)' },
+                    { name: 'vote_date', type: 'DATE' },
+                    { name: 'vote_type', type: 'VARCHAR(50)' }
+                ]
+            },
+            scorecards: {
+                name: 'SCORECARDS',
+                type: 'Analytical Entity',
+                position: { x: 900, y: 100 },
+                attributes: [
+                    { name: 'scorecard_id', type: 'SERIAL', isPK: true },
+                    { name: 'legislator_id', type: 'INTEGER', isFK: true },
+                    { name: 'scoring_period', type: 'VARCHAR(50)' },
+                    { name: 'overall_score', type: 'DECIMAL(5,2)' },
+                    { name: 'automotive_score', type: 'DECIMAL(5,2)' },
+                    { name: 'hospitality_score', type: 'DECIMAL(5,2)' },
+                    { name: 'sports_score', type: 'DECIMAL(5,2)' },
+                    { name: 'alignment_percentage', type: 'DECIMAL(5,2)' }
+                ]
+            },
+            friedkin_business_units: {
+                name: 'FRIEDKIN_BUSINESS_UNITS',
+                type: 'Business Entity',
+                position: { x: 900, y: 400 },
+                attributes: [
+                    { name: 'business_unit_id', type: 'SERIAL', isPK: true },
+                    { name: 'name', type: 'VARCHAR(255)' },
+                    { name: 'type', type: 'VARCHAR(100)' },
+                    { name: 'annual_revenue', type: 'BIGINT' },
+                    { name: 'employee_count', type: 'INTEGER' },
+                    { name: 'parent_company_id', type: 'INTEGER', isFK: true }
+                ]
+            },
+            bill_positions: {
+                name: 'BILL_POSITIONS',
+                type: 'Junction Entity',
+                position: { x: 300, y: 550 },
+                attributes: [
+                    { name: 'bill_position_id', type: 'SERIAL', isPK: true },
+                    { name: 'bill_id', type: 'INTEGER', isFK: true },
+                    { name: 'position_id', type: 'INTEGER', isFK: true },
+                    { name: 'support_oppose', type: 'VARCHAR(20)' },
+                    { name: 'importance_weight', type: 'INTEGER' }
+                ]
+            }
+        };
+
+        // Relationships
+        const relationships = [
+            { from: 'advocacy_organizations', to: 'advocacy_positions', type: '1:M', label: 'has many' },
+            { from: 'legislators', to: 'votes', type: '1:M', label: 'casts' },
+            { from: 'legislative_bills', to: 'votes', type: '1:M', label: 'receives' },
+            { from: 'legislators', to: 'legislative_bills', type: '1:M', label: 'sponsors' },
+            { from: 'legislators', to: 'scorecards', type: '1:M', label: 'generates' },
+            { from: 'legislative_bills', to: 'bill_positions', type: '1:M', label: 'links to' },
+            { from: 'advocacy_positions', to: 'bill_positions', type: '1:M', label: 'affects' },
+            { from: 'friedkin_business_units', to: 'friedkin_business_units', type: '1:M', label: 'owns' }
+        ];
+
+        let currentZoom = 1;
+        let selectedEntity = null;
+        let isDragging = false;
+        let dragOffset = { x: 0, y: 0 };
+
+        // Initialize the ERD
+        function initERD() {
+            const canvas = document.getElementById('canvas');
+            
+            // Create entities
+            Object.keys(entities).forEach(entityKey => {
+                createEntityElement(entityKey, entities[entityKey]);
+            });
+
+            // Draw relationships
+            setTimeout(() => {
+                drawRelationships();
+            }, 100);
+        }
+
+        function createEntityElement(entityKey, entity) {
+            const canvas = document.getElementById('canvas');
+            const entityDiv = document.createElement('div');
+            entityDiv.className = 'entity';
+            entityDiv.id = entityKey;
+            entityDiv.style.left = entity.position.x + 'px';
+            entityDiv.style.top = entity.position.y + 'px';
+
+            // Entity header
+            const header = document.createElement('div');
+            header.className = 'entity-header';
+            header.innerHTML = `
+                <span>${entity.name}</span>
+                <span class="entity-type">${entity.type}</span>
+            `;
+
+            // Entity body with attributes
+            const body = document.createElement('div');
+            body.className = 'entity-body';
+
+            entity.attributes.forEach(attr => {
+                const attrDiv = document.createElement('div');
+                attrDiv.className = 'attribute';
+                
+                let attrClass = '';
+                if (attr.isPK) attrClass = 'pk';
+                else if (attr.isFK) attrClass = 'fk';
+
+                attrDiv.innerHTML = `
+                    <span class="attribute-name ${attrClass}">${attr.name}</span>
+                    <span class="attribute-type">${attr.type}</span>
+                `;
+                body.appendChild(attrDiv);
+            });
+
+            entityDiv.appendChild(header);
+            entityDiv.appendChild(body);
+            canvas.appendChild(entityDiv);
+
+            // Add event listeners
+            entityDiv.addEventListener('click', () => selectEntity(entityKey));
+            entityDiv.addEventListener('mousedown', startDrag);
+            entityDiv.addEventListener('mousemove', drag);
+            entityDiv.addEventListener('mouseup', endDrag);
+        }
+
+        function drawRelationships() {
+            // Clear existing lines
+            document.querySelectorAll('.relationship-line, .relationship-label').forEach(el => el.remove());
+
+            relationships.forEach(rel => {
+                const fromEntity = document.getElementById(rel.from);
+                const toEntity = document.getElementById(rel.to);
+                
+                if (fromEntity && toEntity) {
+                    drawRelationshipLine(fromEntity, toEntity, rel);
+                }
+            });
+        }
+
+        function drawRelationshipLine(fromEl, toEl, relationship) {
+            const canvas = document.getElementById('canvas');
+            
+            const fromRect = fromEl.getBoundingClientRect();
+            const toRect = toEl.getBoundingClientRect();
+            const canvasRect = canvas.getBoundingClientRect();
+
+            const fromX = fromRect.left - canvasRect.left + fromRect.width / 2;
+            const fromY = fromRect.top - canvasRect.top + fromRect.height / 2;
+            const toX = toRect.left - canvasRect.left + toRect.width / 2;
+            const toY = toRect.top - canvasRect.top + toRect.height / 2;
+
+            const length = Math.sqrt(Math.pow(toX - fromX, 2) + Math.pow(toY - fromY, 2));
+            const angle = Math.atan2(toY - fromY, toX - fromX) * 180 / Math.PI;
+
+            // Create line
+            const line = document.createElement('div');
+            line.className = 'relationship-line';
+            line.style.width = length + 'px';
+            line.style.height = '2px';
+            line.style.left = fromX + 'px';
+            line.style.top = fromY + 'px';
+            line.style.transform = `rotate(${angle}deg)`;
+
+            // Create label
+            const label = document.createElement('div');
+            label.className = 'relationship-label';
+            label.textContent = relationship.type;
+            label.style.left = (fromX + toX) / 2 - 20 + 'px';
+            label.style.top = (fromY + toY) / 2 - 10 + 'px';
+
+            canvas.appendChild(line);
+            canvas.appendChild(label);
+        }
+
+        function selectEntity(entityKey) {
+            // Remove previous selection
+            document.querySelectorAll('.entity').forEach(el => el.classList.remove('selected'));
+            
+            // Select new entity
+            const entityEl = document.getElementById(entityKey);
+            entityEl.classList.add('selected');
+            selectedEntity = entityKey;
+
+            // Update sidebar
+            updateEntityDetails(entityKey);
+
+            // Highlight related entities
+            highlightRelatedEntities(entityKey);
+        }
+
+        function updateEntityDetails(entityKey) {
+            const entity = entities[entityKey];
+            const sidebar = document.getElementById('entityDetails');
+            
+            // Find relationships
+            const relatedTo = relationships.filter(r => r.from === entityKey);
+            const relatedFrom = relationships.filter(r => r.to === entityKey);
+
+            sidebar.innerHTML = `
+                <h3>${entity.name}</h3>
+                <p><strong>Type:</strong> ${entity.type}</p>
+                <p><strong>Attributes:</strong> ${entity.attributes.length}</p>
+                
+                <h4 style="margin-top: 20px; color: #1e3c72;">Attributes</h4>
+                ${entity.attributes.map(attr => `
+                    <div class="relationship-info">
+                        <strong ${attr.isPK ? 'class="pk"' : attr.isFK ? 'class="fk"' : ''}>${attr.name}</strong>
+                        <br><small>${attr.type}</small>
+                        ${attr.isPK ? '<br><small style="color: #ff6b35;">Primary Key</small>' : ''}
+                        ${attr.isFK ? '<br><small style="color: #28a745;">Foreign Key</small>' : ''}
+                    </div>
+                `).join('')}
+
+                <h4 style="margin-top: 20px; color: #1e3c72;">Relationships</h4>
+                ${relatedTo.map(r => `
+                    <div class="relationship-info">
+                        <strong>${r.type}</strong> → ${entities[r.to].name}
+                        <br><small>${r.label}</small>
+                    </div>
+                `).join('')}
+                ${relatedFrom.map(r => `
+                    <div class="relationship-info">
+                        <strong>${entities[r.from].name}</strong> → ${r.type}
+                        <br><small>${r.label}</small>
+                    </div>
+                `).join('')}
+
+                <h4 style="margin-top: 20px; color: #1e3c72;">Business Impact</h4>
+                <div class="relationship-info">
+                    ${getBusinessImpact(entityKey)}
+                </div>
+            `;
+        }
+
+        function getBusinessImpact(entityKey) {
+            const impacts = {
+                legislators: "Core to scorecard calculation. Each legislator's voting record directly impacts Friedkin Group's political strategy.",
+                advocacy_organizations: "Source of policy intelligence. Organizations like NADA, UEFA, ATA provide critical advocacy positions.",
+                advocacy_positions: "Foundation of scoring algorithm. These positions determine how bills are weighted in scorecards.",
+                legislative_bills: "Target legislation for tracking. Bills that affect Friedkin businesses get higher importance weights.",
+                votes: "Raw data for scorecard calculation. Individual votes are weighted by bill importance to Friedkin interests.",
+                scorecards: "Final output showing legislator alignment with Friedkin Group interests across business sectors.",
+                friedkin_business_units: "Business context for weighting decisions. Automotive (30%), Transportation (25%), Hospitality (20%), Sports (15%).",
+                bill_positions: "Critical junction linking bills to advocacy positions, enabling automated scorecard calculation."
+            };
+            return impacts[entityKey] || "No specific business impact defined.";
+        }
+
+        function highlightRelatedEntities(entityKey) {
+            // Remove previous highlights
+            document.querySelectorAll('.entity').forEach(el => el.classList.remove('highlight'));
+            
+            // Highlight related entities
+            relationships.forEach(rel => {
+                if (rel.from === entityKey) {
+                    document.getElementById(rel.to)?.classList.add('highlight');
+                }
+                if (rel.to === entityKey) {
+                    document.getElementById(rel.from)?.classList.add('highlight');
+                }
+            });
+        }
+
+        // Drag functionality
+        function startDrag(e) {
+            isDragging = true;
+            const rect = e.target.closest('.entity').getBoundingClientRect();
+            dragOffset.x = e.clientX - rect.left;
+            dragOffset.y = e.clientY - rect.top;
+            e.preventDefault();
+        }
+
+        function drag(e) {
+            if (isDragging && selectedEntity) {
+                const canvas = document.getElementById('canvas');
+                const canvasRect = canvas.getBoundingClientRect();
+                const x = e.clientX - canvasRect.left - dragOffset.x;
+                const y = e.clientY - canvasRect.top - dragOffset.y;
+                
+                const entityEl = document.getElementById(selectedEntity);
+                entityEl.style.left = x + 'px';
+                entityEl.style.top = y + 'px';
+                
+                entities[selectedEntity].position = { x, y };
+                
+                // Redraw relationships
+                setTimeout(drawRelationships, 10);
+            }
+        }
+
+        function endDrag() {
+            isDragging = false;
+        }
+
+        // Control functions
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        function zoomIn() {
+            currentZoom = Math.min(currentZoom * 1.2, 3);
+            applyZoom();
+        }
+
+        function zoomOut() {
+            currentZoom = Math.max(currentZoom * 0.8, 0.3);
+            applyZoom();
+        }
+
+        function applyZoom() {
+            const canvas = document.getElementById('canvas');
+            canvas.style.transform = `scale(${currentZoom})`;
+            canvas.style.transformOrigin = '0 0';
+        }
+
+        function resetView() {
+            currentZoom = 1;
+            applyZoom();
+            
+            // Reset entity positions
+            Object.keys(entities).forEach(entityKey => {
+                const entityEl = document.getElementById(entityKey);
+                const entity = entities[entityKey];
+                entityEl.style.left = entity.position.x + 'px';
+                entityEl.style.top = entity.position.y + 'px';
+            });
+            
+            drawRelationships();
+        }
+
+        function generateSQL() {
+            alert('SQL generation feature - this would export the current ERD schema as SQL DDL statements.');
+        }
+
+        function exportERD() {
+            const erdData = {
+                entities: entities,
+                relationships: relationships,
+                timestamp: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(erdData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'friedkin_erd_export.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initERD);
+
+        // Handle global mouse events for dragging
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('mouseup', endDrag);
+    </script>
+</body>
+</html>
